@@ -6,23 +6,24 @@
 <title>GS-3246 3D</title>
 <meta name="theme-color" content="#050d1a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script>
 (function(){try{var t=localStorage.getItem('_pcm_theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();
 </script>
 <style>
 :root{
-  --bg:#050d1a;--bg2:#081020;--bg3:#0c1830;--panel:rgba(8,16,32,.92);
-  --border:rgba(96,165,250,.14);--text:#e2eeff;--text2:#8fb0d8;--text3:#4d6a90;
-  --accent:#3b82f6;--hi:#f97316;--green:#10b981;--scene:#050d1a;
+  --bg:#050d1a;--bg2:#081020;--bg3:#0e1b34;--panel:rgba(8,16,32,.94);
+  --border:rgba(96,165,250,.16);--text:#e2eeff;--text2:#8fb0d8;--text3:#56739a;
+  --accent:#3b82f6;--hi:#f97316;--green:#10b981;--scene:#050d1a;--card:#0c1730;
 }
 :root[data-theme="light"]{
-  --bg:#f0f4f8;--bg2:#e6edf5;--bg3:#d8e2ee;--panel:rgba(255,255,255,.94);
+  --bg:#f0f4f8;--bg2:#e6edf5;--bg3:#dde6f1;--panel:rgba(255,255,255,.96);
   --border:rgba(0,0,0,.1);--text:#111827;--text2:#374151;--text3:#6b7280;
-  --accent:#2563eb;--hi:#ea580c;--green:#059669;--scene:#e9eff6;
+  --accent:#2563eb;--hi:#ea580c;--green:#059669;--scene:#e9eff6;--card:#f3f6fa;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit}
 #scene{position:fixed;inset:0;background:var(--scene)}
 #scene canvas{display:block;touch-action:none}
 .top{position:fixed;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));z-index:5;pointer-events:none}
@@ -32,51 +33,77 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-famil
 .brand b{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1.5px;font-weight:400;display:block;line-height:1.1}
 .brand span{font-family:'DM Mono',monospace;font-size:9px;color:var(--text2);letter-spacing:.5px}
 .search{flex:1;min-width:0;position:relative}
-.search input{width:100%;height:40px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text);padding:0 12px 0 36px;font:500 14px 'DM Sans',sans-serif;outline:none}
+.search input{width:100%;height:40px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text);padding:0 12px 0 36px;font:500 16px 'DM Sans',sans-serif;outline:none}
 .search input:focus{border-color:var(--accent)}
 .search svg{position:absolute;left:11px;top:12px;color:var(--text3)}
 .panel{position:fixed;z-index:6;background:var(--panel);border:1px solid var(--border);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;flex-direction:column}
-#info{right:12px;top:64px;bottom:12px;width:370px;border-radius:14px}
+#info{right:12px;top:64px;bottom:12px;width:400px;border-radius:14px}
 #ctrl{left:12px;bottom:12px;width:290px;border-radius:14px;padding:12px 14px}
 .ph{padding:14px 16px 10px;border-bottom:1px solid var(--border)}
-.ph h2{margin:0;font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:24px;letter-spacing:1px;line-height:1}
-.ph p{margin:6px 0 0;font-size:12px;color:var(--text2);line-height:1.4}
+.ph h2{margin:0;font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:24px;letter-spacing:1px;line-height:1.05}
+.ph p{margin:6px 0 0;font-size:12.5px;color:var(--text2);line-height:1.45}
+.where{margin-top:8px;font-size:12.5px;line-height:1.45;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+.where b{color:var(--hi);font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chip{font:500 10px 'DM Mono',monospace;padding:3px 8px;border-radius:20px;border:1px solid var(--border);color:var(--text2);background:var(--bg3);cursor:pointer}
+.chip{font:500 11px 'DM Sans',sans-serif;padding:5px 10px;border-radius:20px;border:1px solid var(--border);color:var(--text);background:var(--bg3);cursor:pointer;white-space:nowrap}
 .chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-.list{overflow:auto;flex:1;padding:6px 8px 12px}
-.sec{font:500 10px 'DM Mono',monospace;color:var(--text3);letter-spacing:.6px;text-transform:uppercase;padding:10px 8px 4px}
-.row{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;padding:8px;border-radius:8px;cursor:pointer;align-items:baseline}
-.row:hover,.row.sel{background:var(--bg3)}
-.row .pn{font:500 12px 'DM Mono',monospace;color:var(--accent)}
-.row .d{font-size:12px;line-height:1.35;color:var(--text)}
-.row .q{font:500 11px 'DM Mono',monospace;color:var(--text2)}
-.row .n{grid-column:2/4;font-size:10.5px;color:var(--text3)}
-.row .c{grid-column:2/4;font-size:10.5px;color:var(--text2)}
+.chip.hi{border-color:var(--hi);color:var(--hi)}
+.list{overflow:auto;flex:1;padding:6px 8px 14px;-webkit-overflow-scrolling:touch}
+.sec{display:flex;justify-content:space-between;align-items:center;gap:8px;font:500 10px 'DM Mono',monospace;color:var(--text3);letter-spacing:.5px;text-transform:uppercase;padding:12px 8px 6px}
+.sec button{font:600 10.5px 'DM Sans',sans-serif;text-transform:none;letter-spacing:0;border:1px solid var(--border);background:var(--bg3);color:var(--text);border-radius:14px;padding:3px 9px;cursor:pointer;white-space:nowrap}
+.row{display:grid;grid-template-columns:30px 1fr auto;gap:1px 10px;padding:8px 8px;border-radius:9px;cursor:pointer;align-items:start}
+.row:hover{background:var(--bg3)}
+.row.sel{background:var(--bg3);box-shadow:inset 3px 0 0 var(--hi)}
+.row .it{grid-row:1/4;font:500 10px 'DM Mono',monospace;color:var(--text3);background:var(--bg3);border:1px solid var(--border);border-radius:6px;text-align:center;padding:3px 0;margin-top:2px}
+.row.sub .it{opacity:.6}
+.row .pt{font-size:13.5px;font-weight:600;line-height:1.3;color:var(--text)}
+.row .en{grid-column:2/3;font:400 10px 'DM Mono',monospace;color:var(--text3);line-height:1.35}
+.row .pn{grid-column:3/4;grid-row:1/2;font:500 12px 'DM Mono',monospace;color:var(--accent);text-align:right;white-space:nowrap}
+.row .q{grid-column:3/4;grid-row:2/3;font:500 10.5px 'DM Mono',monospace;color:var(--text2);text-align:right}
+.row .n{grid-column:2/4;font-size:11px;color:var(--text2);line-height:1.35}
+.row .c{grid-column:2/4;font-size:11px;color:var(--hi);line-height:1.35}
+.row .has3d{color:var(--green);font-size:10px;margin-left:4px}
 .empty{padding:24px 12px;color:var(--text2);font-size:13px;text-align:center;line-height:1.5}
+.card{margin:10px 8px 4px;border:1px solid var(--hi);border-radius:12px;padding:12px;background:var(--card)}
+.card .t{font-size:16px;font-weight:700;line-height:1.25}
+.card .e{font:400 11px 'DM Mono',monospace;color:var(--text3);margin-top:2px}
+.card .kv{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font:500 12px 'DM Mono',monospace}
+.card .kv span{color:var(--text3)} .card .kv b{color:var(--accent);font-weight:500}
+.card .w{margin-top:8px;font-size:12.5px;line-height:1.45}
+.card .w b{color:var(--hi)}
+.card .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .ctl{margin:8px 0}
 .ctl label{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:4px}
 .ctl label b{font:500 11px 'DM Mono',monospace;color:var(--text)}
 input[type=range]{width:100%;accent-color:var(--accent)}
 .btns{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .btn{flex:1;min-width:0;height:34px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--text);font:600 12px 'DM Sans',sans-serif;cursor:pointer;white-space:nowrap;padding:0 8px}
-.btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.on{background:var(--hi);border-color:var(--hi);color:#fff}
 .note{font-size:10.5px;color:var(--text3);line-height:1.4;margin-top:10px}
 #tip{position:fixed;z-index:7;pointer-events:none;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:5px 9px;font-size:12px;font-weight:600;display:none;white-space:nowrap}
 #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:9;background:var(--bg);font:500 13px 'DM Mono',monospace;color:var(--text2)}
+#fig{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.82);display:none;flex-direction:column}
+#fig.open{display:flex}
+#fig .fh{display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:var(--panel);border-bottom:1px solid var(--border)}
+#fig .fh .ft{flex:1;min-width:0;font-weight:600;font-size:13px;line-height:1.3}
+#fig .fh .ft small{display:block;color:var(--hi);font-weight:500;font-size:12px}
+#fig .fb{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#fff;touch-action:pan-x pan-y pinch-zoom}
+#fig img{display:block;margin:0 auto;width:100%;max-width:900px}
+#fig .fp{display:flex;gap:6px}
 .grab{display:none}
+.ctlhead{display:none;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;cursor:pointer;color:var(--text2)}
 @media (max-width:760px){
   #ctrl{left:8px;right:8px;width:auto;bottom:auto;top:calc(58px + env(safe-area-inset-top));padding:8px 12px;border-radius:12px}
   #ctrl .ctl{margin:4px 0}
-  #ctrl .note,#ctrl .hidesm{display:none}
+  #ctrl .note{display:none}
   #ctrl.collapsed .body{display:none}
-  .ctlhead{display:flex!important}
-  #info{left:0;right:0;bottom:0;top:auto;width:auto;height:44vh;border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom);transition:height .25s}
-  #info.min{height:120px}
-  .grab{display:block;width:40px;height:4px;border-radius:2px;background:var(--text3);margin:8px auto 0;cursor:pointer}
+  .ctlhead{display:flex}
+  #info{left:0;right:0;bottom:0;top:auto;width:auto;height:46vh;border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom);transition:height .25s}
+  #info.min{height:132px}
+  #info.max{height:82vh}
+  .grab{display:block;width:44px;height:5px;border-radius:3px;background:var(--text3);margin:8px auto 0;cursor:pointer}
   .brand{display:none}
 }
-.ctlhead{display:none;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;cursor:pointer;color:var(--text2)}
 </style>
 </head>
 <body>
@@ -85,10 +112,10 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 
 <div class="top">
   <a class="back" href="../index.html" title="Voltar ao PCM" aria-label="Voltar ao PCM">←</a>
-  <div class="brand"><b>GENIE GS-3246</b><span>VISUALIZADOR 3D DE PEÇAS</span></div>
+  <div class="brand"><b>GENIE GS-3246</b><span id="brandSN">SN GS4608-94179 · PEÇAS 3D</span></div>
   <div class="search">
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-    <input id="q" type="search" placeholder="Buscar PN ou descrição (ex: 105544GT, cilindro)" autocomplete="off" enterkeyhint="search">
+    <input id="q" type="search" placeholder="Buscar PN ou nome da peça (ex: 84422GT, bobina, joystick)" autocomplete="off" enterkeyhint="search">
   </div>
 </div>
 
@@ -96,71 +123,117 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div class="ctlhead" id="ctlhead"><span>⚙ Controles da máquina</span><span id="ctlarrow">▾</span></div>
   <div class="body">
     <div class="ctl"><label>Elevação da plataforma <b id="vLift">0,00 m</b></label><input id="lift" type="range" min="0" max="100" value="0"></div>
-    <div class="ctl"><label>Carenagem externa <b id="vShell">100%</b></label><input id="shell" type="range" min="0" max="100" value="100"></div>
+    <div class="ctl"><label>Carenagem / bandejas <b id="vShell">100%</b></label><input id="shell" type="range" min="0" max="100" value="100"></div>
     <div class="ctl"><label>Extensão do deck <b id="vExt">0,00 m</b></label><input id="ext" type="range" min="0" max="100" value="0"></div>
     <div class="ctl"><label>Vista explodida <b id="vExp">0%</b></label><input id="exp" type="range" min="0" max="100" value="0"></div>
     <div class="btns">
-      <button class="btn" id="bIso">Isolar seleção</button>
-      <button class="btn" id="bReset">Recentralizar</button>
+      <button class="btn" id="bIn" title="Deixa a carcaça do conjunto selecionado transparente">Ver interno</button>
+      <button class="btn" id="bIso">Isolar</button>
+      <button class="btn" id="bReset">Centralizar</button>
     </div>
-    <div class="note">Modelo esquemático montado com as medidas oficiais e o manual de peças Genie PN 1304821GT (a partir do SN GS46D-20101). As posições das peças são aproximadas e serão refinadas com fotos da máquina.</div>
+    <div class="note" id="srcNote">Modelo esquemático baseado no manual de peças Genie 97384GT. As posições são aproximadas e serão refinadas com fotos da máquina.</div>
   </div>
 </div>
 
 <div id="info" class="panel">
   <div class="grab" id="grab"></div>
-  <div class="ph"><h2 id="iTitle">Toque numa parte da máquina</h2><p id="iSub">Ou busque pelo PN no campo acima.</p><div class="chips" id="chips"></div></div>
+  <div class="ph" id="ph"><h2 id="iTitle">Carregando…</h2><p id="iSub"></p><div id="iWhere"></div><div class="chips" id="chips"></div></div>
   <div class="list" id="list"></div>
 </div>
 <div id="tip"></div>
+
+<div id="fig">
+  <div class="fh">
+    <div class="ft" id="figT"></div>
+    <div class="fp" id="figPages"></div>
+    <button class="btn" style="flex:0 0 auto;width:40px" id="figZm">−</button>
+    <button class="btn" style="flex:0 0 auto;width:40px" id="figZp">+</button>
+    <button class="btn" style="flex:0 0 auto;width:44px" id="figX">✕</button>
+  </div>
+  <div class="fb" id="figB"><img id="figImg" alt="Vista explodida do manual de peças"></div>
+</div>
 
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 
-/* ============ DADOS: seções do manual → componentes 3D ============ */
-const SEC_PT = {
- '001.1':'Lista de estoque recomendada','105.1':'Adesivos de texto – lado da bateria','106.1':'Adesivos de texto – lado do controle de solo',
- '109.1':'Adesivos de texto – plataforma','114.1':'Adesivos de símbolo – lado da bateria','115.1':'Adesivos de símbolo – lado do controle de solo',
- '118.1':'Adesivos de símbolo – plataforma','201.1':'Direção e rodas','201.2':'Kits do motor de tração','201.3':'Kits do redutor de tração',
- '202.1':'Eixo traseiro (sem direção)','203.1':'Sensor de nível (inclinação)','204.1':'Proteção contra buracos (pothole)',
- '205.1':'Módulo de baterias','205.3':'Módulo de baterias (lítio)','206.1':'Carregador de baterias','207.1':'Módulo da unidade de força',
- '208.1':'Controles de solo','209.1':'Chicote elétrico','209.2':'Chicote elétrico (lítio)','210.1':'Cabos de potência','210.3':'Cabos de potência (lítio)',
- '301.1':'Instalação da tesoura','304.1':'Conjunto da tesoura GS-3246','401.1':'Componentes da plataforma','402.1':'Energia para a plataforma (tomada)',
- '403.1':'Controles da plataforma','404.1':'Joystick','501.1':'Componentes hidráulicos','502.1':'Unidade de força hidráulica (bomba/motor)',
- '503.1':'Cilindro de elevação','504.1':'Mangueiras e conexões hidráulicas','601.1':'Alarme, buzina e giroflex','602.1':'RCBO (disjuntor DR)',
- '603.1':'Isolamento do carregador','604.1':'Proteção do controle da plataforma','605.1':'Alarme de contato Lift Guard','606.1':'Alarme de contato Lift Guard (vista 2)',
- '607.1':'Bandeja de ferramentas (opcional)','608.2':'Telemetria (opcional)','609.1':'Access Manager (opcional)','610.1':'Suporte do painel ANSI/CE','701.1':'Sobrecarga da plataforma'
-};
+/* =====================================================================
+   COMPONENTES 3D  (seções do manual são mapeadas no JSON → campo "c")
+   ===================================================================== */
 const COMPS = {
- chassis:{n:'Chassi',s:[],d:'Estrutura principal soldada da base.'},
- wheelsF:{n:'Rodas dianteiras, direção e tração',s:['201.1','201.2','201.3'],d:'Rodas com direção e motores elétricos de tração (E-Drive).'},
- axleR:{n:'Eixo e rodas traseiras',s:['202.1'],d:'Eixo sem direção.'},
- tilt:{n:'Sensor de nível',s:['203.1'],d:'Sensor de inclinação no chassi.'},
- pothole:{n:'Proteção contra buracos',s:['204.1'],d:'Barras que descem ao elevar a plataforma.'},
- trayB:{n:'Bandeja das baterias (carenagem)',s:['105.1','114.1'],d:'Carenagem do lado da bateria.',shell:true},
- trayP:{n:'Bandeja da unidade de força (carenagem)',s:['106.1','115.1','207.1'],d:'Carenagem do lado do controle de solo.',shell:true},
- batt:{n:'Baterias',s:['205.1','205.3'],d:'4 × 6 V (24 V DC) ou pacote de lítio.'},
- charger:{n:'Carregador',s:['206.1','603.1'],d:'Carregador de baterias embarcado.'},
- hpu:{n:'Unidade de força hidráulica',s:['501.1','502.1'],d:'Motor, bomba, bloco de válvulas e tanque.'},
- gctrl:{n:'Controles de solo',s:['208.1','602.1','608.2','609.1','610.1'],d:'Painel de comando no solo e módulos eletrônicos.'},
- wiring:{n:'Chicotes e cabos',s:['209.1','209.2','210.1','210.3'],d:'Chicote elétrico e cabos de potência.'},
- scissor:{n:'Tesoura (braços e pinos)',s:['301.1','304.1'],d:'5 níveis de braços, pinos, buchas e pontes de cabo.'},
- cyl:{n:'Cilindro de elevação',s:['503.1'],d:'Cilindro hidráulico com válvula de retenção e solenoide.'},
- hoses:{n:'Mangueiras hidráulicas',s:['504.1'],d:'Mangueiras da unidade de força até o cilindro.'},
- deck:{n:'Plataforma e guarda-corpos',s:['401.1','109.1','118.1','607.1'],d:'Deck, extensão, guarda-corpos e portão.'},
- outlet:{n:'Tomada na plataforma',s:['402.1'],d:'Energia (AC) até a plataforma.'},
- pctrl:{n:'Controles da plataforma',s:['403.1','404.1','604.1','605.1','606.1'],d:'Caixa de controle com joystick.'},
- beacon:{n:'Giroflex e alarmes',s:['601.1'],d:'Alarme de movimento, buzina e giroflex.'},
- overload:{n:'Sensor de sobrecarga',s:['701.1'],d:'Sistema de detecção de sobrecarga da plataforma.'},
- general:{n:'Itens gerais',s:['001.1'],d:'Tintas, graxa e kits de serviço (sem posição na máquina).',nomesh:true}
+  chassis:{n:'Chassi',d:'Estrutura principal soldada.'},
+  steer:{n:'Direção e rodas dianteiras',d:'Garfos, barra de direção, rodas e motores de tração hidráulicos.'},
+  axleR:{n:'Eixo traseiro, freios e escada',d:'Eixo fixo, freios hidráulicos, contrapeso e escada de acesso.'},
+  sensors:{n:'Sensores no chassi',d:'Sensor de inclinação, chaves limite do pothole, alarme e cabo de descida de emergência.'},
+  pothole:{n:'Proteção contra buracos',d:'Barras pothole, links, amortecedores e chaves limite.'},
+  batt:{n:'Bandeja de baterias',d:'4 baterias 6 V, fusível principal e trinco.',det:true},
+  charger:{n:'Carregador',d:'Carregador de baterias 24 V.'},
+  module:{n:'Bandeja de módulos',d:'ECU, relé, controlador do motor, tanque e filtro.',det:true},
+  hpu:{n:'Motor-bomba (unidade de força)',d:'Motor elétrico 24 V com bomba de engrenagem.'},
+  gctrl:{n:'Controles de solo',d:'Painel com chave, emergência, horímetro, disjuntor e chave alavanca.',det:true},
+  manifold:{n:'Manifold de funções',d:'Bloco de válvulas da direção, tração, freio e elevação.',det:true},
+  wiring:{n:'Chicotes e cabos',d:'Chicotes elétricos e cabos de bateria.'},
+  scissor:{n:'Tesoura',d:'Braços, pinos, buchas e pontes de cabos.'},
+  cyl:{n:'Cilindros de elevação',d:'Cilindro inferior e superior, válvula de descida e bobina.',det:true},
+  hyd:{n:'Mangueiras e hidráulica',d:'Mangueiras numeradas conforme o esquema 508.3 do manual.'},
+  deck:{n:'Plataforma',d:'Deck principal, extensão, guarda-corpos e portão.'},
+  outlet:{n:'Tomada e inversor',d:'Energia AC até a plataforma.'},
+  pctrl:{n:'Caixa de controle da plataforma',d:'Caixa Gen 5 com joystick, placa de circuito, alarme e emergência.',det:true},
+  beacon:{n:'Giroflex, alarme e buzina',d:'Sinalização sonora e luminosa.'},
+  overload:{n:'Sobrecarga e limite de elevação',d:'Pressostato, ponteiro e chave limite de elevação.'},
+  decals:{n:'Adesivos',d:'Adesivos de segurança e instrução.'},
 };
-const SEC2COMP = {}; for (const [k,c] of Object.entries(COMPS)) c.s.forEach(s=>SEC2COMP[s]=k);
+// onde fica, por peça (complementa o texto da seção)
+const PART_WHERE = {
+ '406.1:3':'Carcaça de cima da caixa de controle. Solte os 4 parafusos por baixo para abrir.',
+ '406.1:9':'Tampa de baixo da caixa de controle (fundo). A placa e o joystick ficam presos na carcaça de cima.',
+ '406.1:5':'Dentro da caixa, presa na carcaça de cima, logo abaixo dos botões do painel.',
+ '406.1:10':'Botão vermelho no topo da caixa (parada de emergência).',
+ '406.1:11':'Bloco de contato preso por dentro, embaixo do botão vermelho.',
+ '406.1:4':'Na lateral da caixa de controle (alarme sonoro da plataforma).',
+ '406.1:2':'Cabo espiral que sai da lateral da caixa e desce pela plataforma até o chassi.',
+ '406.1:6':'Chapa de suporte atrás da caixa, encaixada no guarda-corpo.',
+ '406.1:12':'Adesivo do painel em cima da caixa (símbolos dos botões).',
+ '407.1:A':'Corpo do joystick, encaixado no recorte da carcaça de cima.',
+ '407.1:5':'Manopla do joystick (as duas metades).',
+ '407.1:1':'Gatilho na frente da manopla (habilita o movimento).',
+ '407.1:2':'Chave basculante no topo da manopla (direção esq./dir.).',
+ '407.1:4':'Coifa de borracha da chave de direção, no topo da manopla.',
+ '407.1:6':'Sanfona de borracha na base da manopla.',
+ '407.1:7':'Conector na parte de baixo do joystick, ligado à placa.',
+ '210.5:9':'Chave de ignição no painel de controle de solo (solo / desligado / plataforma).',
+ '210.5:10':'Horímetro no painel de controle de solo.',
+ '210.5:11':'Botão vermelho de emergência no painel de controle de solo.',
+ '210.5:12':'Painel de controle de solo, atrás da porta lateral perto da roda traseira.',
+ '210.5:13':'Chave alavanca de subir/descer no painel de controle de solo.',
+ '210.5:14':'Disjuntor 7 A no painel de controle de solo.',
+ '210.5:17A':'Porta lateral que cobre o painel de controle de solo.',
+ '209.4:8':'ECU (módulo de controle) dentro da bandeja de módulos.',
+ '209.4:7':'Relé dentro da bandeja de módulos, no suporte dos relés.',
+ '209.4:26B':'Controlador do motor da bomba, dentro da bandeja de módulos.',
+ '209.4:13':'Tanque hidráulico na ponta da bandeja de módulos.',
+ '501.3:5':'Filtro hidráulico na bandeja de módulos, ao lado do tanque.',
+ '207.4:10':'4 baterias de 6 V lado a lado dentro da bandeja de baterias.',
+ '207.4:5':'Fusível de 275 A no porta-fusível, na ponta da bandeja de baterias.',
+ '506.12:2D':'Cilindro inferior, dentro da tesoura entre os níveis 1 e 2.',
+ '506.12:2C':'Cilindro superior, dentro da tesoura entre os níveis 3 e 4.',
+ '506.12:9':'Bobina da válvula de descida, na base do cilindro inferior.',
+ '506.12:10':'Válvula de descida (solenoide) na base do cilindro inferior.',
+ '702.3:6':'Pressostato de sobrecarga, preso no cilindro inferior.',
+ '204.3:6':'Sensor de inclinação em cima do chassi, embaixo da tesoura.',
+ '204.3:10':'Chaves limite do pothole, no chassi junto às barras pothole.',
+ '204.3:1':'Cabo de descida de emergência: puxa a válvula de descida do cilindro inferior.',
+ '501.3:4':'Freios hidráulicos nas rodas traseiras.',
+ '501.3:8':'Motores de tração hidráulicos dentro das rodas dianteiras.',
+ '501.3:9':'Cilindro de direção na frente do chassi, entre os garfos.',
+ '501.3:10':'Acumulador ao lado do manifold de funções.',
+};
 
 /* ============ CENA ============ */
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const host = document.getElementById('scene');
+const $ = id => document.getElementById(id);
+const host = $('scene');
 const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.setSize(innerWidth,innerHeight);
@@ -168,306 +241,565 @@ renderer.shadowMap.enabled = true;
 host.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(css('--scene'));
-const camera = new THREE.PerspectiveCamera(42, innerWidth/innerHeight, 0.05, 200);
-camera.position.set(4.6,3.2,5.2);
+const camera = new THREE.PerspectiveCamera(42, innerWidth/innerHeight, 0.02, 200);
+camera.position.set(4.4,3.0,5.0);
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true; controls.target.set(0,1,0); controls.maxPolarAngle = Math.PI*0.495; controls.minDistance=1; controls.maxDistance=30;
-scene.add(new THREE.HemisphereLight(0xdfe9ff,0x223344,1.1));
-const sun = new THREE.DirectionalLight(0xffffff,1.6); sun.position.set(5,12,6); sun.castShadow=true;
+controls.enableDamping = true; controls.target.set(0,.9,0); controls.maxPolarAngle = Math.PI*0.53; controls.minDistance=.25; controls.maxDistance=30;
+scene.add(new THREE.HemisphereLight(0xdfe9ff,0x223344,1.15));
+const sun = new THREE.DirectionalLight(0xffffff,1.5); sun.position.set(5,12,6); sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-6,right:6,top:14,bottom:-2,far:40}); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffffff,.45); fill.position.set(-6,4,-5); scene.add(fill);
 const ground = new THREE.Mesh(new THREE.CircleGeometry(9,64), new THREE.MeshStandardMaterial({color:new THREE.Color(css('--bg3')),roughness:1}));
 ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
-const grid = new THREE.GridHelper(18,36,0x3b82f6,0x3b82f6); grid.material.opacity=.12; grid.material.transparent=true; grid.position.y=.002; scene.add(grid);
+const grid = new THREE.GridHelper(18,36,0x3b82f6,0x3b82f6); grid.material.opacity=.1; grid.material.transparent=true; grid.position.y=.002; scene.add(grid);
 
-/* ============ MATERIAIS E HELPERS ============ */
-const COL = {blue:0x1d5fb8, gray:0x9aa3ad, dark:0x2a2f36, black:0x16181b, yellow:0xf2c200, red:0xd63a2f, steel:0xc7cdd4, orange:0xe8761c, green:0x2e9e5b, copper:0xb8733a};
-const parts = {}; // comp -> {group, mats:[], meshes:[]}
-for (const k of Object.keys(COMPS)) { if (COMPS[k].nomesh) continue; const g=new THREE.Group(); g.name=k; parts[k]={group:g,mats:[],meshes:[],base:new THREE.Vector3(),exp:new THREE.Vector3()}; }
-function mat(comp,color,opt={}){ const m=new THREE.MeshStandardMaterial({color,roughness:opt.r??.55,metalness:opt.m??.25,transparent:true}); m.userData.baseColor=new THREE.Color(color); parts[comp].mats.push(m); return m; }
-function add(comp,geo,m,x=0,y=0,z=0,parent){ const me=new THREE.Mesh(geo,m); me.position.set(x,y,z); me.castShadow=true; me.receiveShadow=true; me.userData.comp=comp; parts[comp].meshes.push(me); (parent||parts[comp].group).add(me); return me; }
+/* ============ REGISTRO DE MALHAS ============ */
+const COL = {blue:0x1d5fb8, blue2:0x2a6dc6, gray:0x9aa3ad, lgray:0xc9ced4, dark:0x2a2f36, black:0x141619, yellow:0xf2c200, red:0xd63a2f, steel:0xc7cdd4, orange:0xe8761c, green:0x2e9e5b, pcb:0x1f7a3c, copper:0xb8733a, white:0xeeeeee, tire:0xe9e6df};
+const root = new THREE.Group(); scene.add(root);
+const plat = new THREE.Group(); root.add(plat);           // tudo que sobe com a plataforma
+const G = {}, COMPM = {}, KEYM = {}, MESHES = [];
+const ON_PLAT = new Set(['deck','pctrl','outlet']);
+for (const k of Object.keys(COMPS)){ G[k]=new THREE.Group(); G[k].name=k; G[k].userData.exp=new THREE.Vector3(); (ON_PLAT.has(k)?plat:root).add(G[k]); COMPM[k]=[]; }
+function mk(comp, geo, color, x=0,y=0,z=0, o={}){
+  const mat=new THREE.MeshStandardMaterial({color,roughness:o.r??.55,metalness:o.m??.25,transparent:true});
+  const me=new THREE.Mesh(geo,mat); me.position.set(x,y,z); if(o.rot) me.rotation.set(...o.rot);
+  me.castShadow=o.noShadow?false:true; me.receiveShadow=true;
+  me.userData={comp, keys:o.k?[].concat(o.k):[], shell:!!o.shell, ex:o.ex?new THREE.Vector3(...o.ex):null, label:o.label||''};
+  (o.parent||G[comp]).add(me); MESHES.push(me); COMPM[comp].push(me);
+  for (const k of me.userData.keys) (KEYM[k] ||= []).push(me);
+  return me;
+}
 const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
 const cyl=(r,h,s=20)=>new THREE.CylinderGeometry(r,r,h,s);
+const cone=(r1,r2,h,s=20)=>new THREE.CylinderGeometry(r1,r2,h,s);
 const UP=new THREE.Vector3(0,1,0);
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 function between(mesh,a,b){ const d=new THREE.Vector3().subVectors(b,a); const L=d.length(); mesh.position.copy(a).addScaledVector(d,.5); mesh.scale.set(1,Math.max(L,1e-4),1); mesh.quaternion.setFromUnitVectors(UP,d.normalize()); }
+function tube(comp,color,r,o={}){ const me=mk(comp,new THREE.BufferGeometry(),color,0,0,0,{r:.75,m:.05,...o}); me.userData.tubeR=r; return me; }
+function setTube(me,pts){ me.geometry.dispose(); me.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),Math.max(12,pts.length*10),me.userData.tubeR,8,false); }
 
-/* ============ GEOMETRIA (metros) — X: frente(+) / trás(-), Z: lado bateria(-) / lado controle de solo(+) ============ */
-const DIM = { L:2.26, W:1.12, wheelR:.19, wheelW:.13, wb:1.86, track:1.0, chTop:.46, armL:1.98, levels:5, deckL:2.26, deckW:1.12, deckT:.16, railH:1.1, extMax:.91, maxDeck:9.75 };
-const root = new THREE.Group(); scene.add(root);
-for (const p of Object.values(parts)) root.add(p.group);
+/* ============ DIMENSÕES (m) — X: frente(+)=direção / trás(−)=escada · Z: lado baterias(−) / lado módulos e controle de solo(+) ============ */
+const D = { L:2.26, W:1.17, wR:.19, wW:.13, wb:1.86, tz:.515, chTop:.46, armL:1.98, lv:5, deckL:2.26, deckW:1.14, deckT:.16, railH:1.0, extMax:.91, maxDeck:9.75 };
 
-// Chassi
-{ const m=mat('chassis',COL.blue,{m:.35});
-  add('chassis',box(DIM.L,.14,.62),m,0,.37,0);
-  add('chassis',box(.26,.2,DIM.W-.02),m,DIM.L/2-.13,.34,0);
-  add('chassis',box(.26,.2,DIM.W-.02),m,-DIM.L/2+.13,.34,0);
-  const ms=mat('chassis',COL.dark); add('chassis',box(DIM.L-.1,.03,.5),ms,0,.452,0);
-  // olhais de içamento/amarração
-  for (const sx of [-1,1]) for (const sz of [-1,1]) add('chassis',new THREE.TorusGeometry(.035,.012,8,16),mat('chassis',COL.yellow),sx*(DIM.L/2-.04),.3,sz*.42);
+/* ---------- CHASSI ---------- */
+{ const c='chassis';
+  mk(c,box(D.L-.1,.16,.64),COL.blue,0,.36,0,{m:.35});
+  mk(c,box(.3,.24,D.W-.06),COL.blue,D.L/2-.2,.33,0,{m:.35});
+  mk(c,box(.3,.24,D.W-.06),COL.blue,-D.L/2+.2,.33,0,{m:.35});
+  mk(c,box(D.L-.2,.02,.6),COL.dark,0,.45,0);
+  for (const sx of [-1,1]) for (const sz of [-1,1]) mk(c,new THREE.TorusGeometry(.035,.012,8,16),COL.yellow,sx*(D.L/2-.06),.3,sz*.56,{rot:[0,Math.PI/2,0]});
 }
-// Rodas dianteiras (direção + tração)
-function wheel(comp,x,z,steer){
-  const g=new THREE.Group(); g.position.set(x,DIM.wheelR,z); parts[comp].group.add(g);
-  const tire=add(comp,new THREE.CylinderGeometry(DIM.wheelR,DIM.wheelR,DIM.wheelW,32),mat(comp,0xe9e6df,{r:.9,m:0}),0,0,0,g); tire.rotation.x=Math.PI/2;
-  const hub=add(comp,new THREE.CylinderGeometry(.1,.1,DIM.wheelW+.01,20),mat(comp,COL.gray,{m:.6}),0,0,0,g); hub.rotation.x=Math.PI/2;
-  if (steer){ const mot=add(comp,cyl(.075,.16),mat(comp,COL.dark,{m:.5}),0,0,-Math.sign(z)*.14,g); mot.rotation.x=Math.PI/2; }
-  return g;
+/* ---------- DIREÇÃO + RODAS DIANTEIRAS (202.2) ---------- */
+const steerYokes=[];
+{ const c='steer', fx=D.wb/2;
+  for (const sz of [-1,1]){
+    const g=new THREE.Group(); g.position.set(fx,D.wR,sz*D.tz); G[c].add(g); steerYokes.push(g);
+    const t=mk(c,new THREE.CylinderGeometry(D.wR,D.wR,D.wW,32),COL.tire,0,0,0,{parent:g,k:'202.2:15',r:.9,m:0,rot:[Math.PI/2,0,0],label:'Roda com pneu maciço'});
+    mk(c,new THREE.CylinderGeometry(.1,.1,D.wW+.01,20),COL.gray,0,0,0,{parent:g,k:'202.2:15',m:.6,rot:[Math.PI/2,0,0]});
+    mk(c,cyl(.085,.14),COL.dark,0,0,-sz*.13,{parent:g,k:['501.3:8','202.2:18'],m:.5,rot:[Math.PI/2,0,0],label:'Motor de tração hidráulico',ex:[0,0,-sz*.25]});
+    mk(c,box(.16,.05,.22),COL.blue,0,.2,-sz*.04,{parent:g,k:sz<0?'202.2:12':'202.2:26',m:.35,label:'Garfo de direção'});
+    mk(c,cyl(.03,.2),COL.steel,0,.2,-sz*.04,{parent:g,k:'202.2:28',m:.8});
+  }
+  mk(c,cyl(.018,D.tz*2-.25),COL.steel,fx-.14,.25,0,{k:'202.2:11A',m:.7,rot:[Math.PI/2,0,0],label:'Barra de direção'});
+  mk(c,cyl(.035,.34),COL.blue2,fx-.2,.3,.12,{k:['501.3:9','202.2:19'],m:.4,rot:[Math.PI/2,0,0],label:'Cilindro de direção',ex:[-.2,.25,0]});
+  mk(c,cyl(.015,.16),0xe8edf2,fx-.2,.3,-.1,{k:['501.3:9','202.2:19'],m:.95,r:.15,rot:[Math.PI/2,0,0]});
 }
-const steerWheels=[ wheel('wheelsF',DIM.wb/2,-DIM.track/2,true), wheel('wheelsF',DIM.wb/2,DIM.track/2,true) ];
-{ const tie=add('wheelsF',cyl(.018,DIM.track-.3),mat('wheelsF',COL.steel,{m:.7}),DIM.wb/2-.12,.2,0); tie.rotation.x=Math.PI/2;
-  add('wheelsF',box(.1,.06,.12),mat('wheelsF',COL.dark),DIM.wb/2-.12,.24,.15); }
-wheel('axleR',-DIM.wb/2,-DIM.track/2,false); wheel('axleR',-DIM.wb/2,DIM.track/2,false);
-{ const ax=add('axleR',cyl(.035,DIM.track-.1),mat('axleR',COL.dark,{m:.5}),-DIM.wb/2,DIM.wheelR,0); ax.rotation.x=Math.PI/2; }
-// Sensor de nível
-add('tilt',box(.12,.06,.1),mat('tilt',COL.green),.25,.49,-.12);
-// Proteção contra buracos
-const pothole=[]; for (const sz of [-1,1]){ const b=add('pothole',box(1.2,.05,.06),mat('pothole',COL.yellow),0,.12,sz*.33); pothole.push(b); }
-// Bandejas laterais (carenagem externa)
-function tray(comp,sz,color){
-  const m=mat(comp,color,{m:.3}); m.userData.shell=true; const zc=sz*(.31+.13);
-  add(comp,box(1.26,.3,.02),m,0,.27,sz*.57); add(comp,box(1.26,.02,.26),m,0,.43,zc); add(comp,box(1.26,.02,.26),m,0,.125,zc);
-  add(comp,box(.02,.3,.26),m,.63,.27,zc); add(comp,box(.02,.3,.26),m,-.63,.27,zc);
-  // adesivos
-  const dm=mat(comp,COL.yellow,{m:0,r:.8}); dm.userData.shell=true; add(comp,box(.22,.08,.004),dm,-.35,.33,sz*.582);
-  const dm2=mat(comp,0xffffff,{m:0,r:.8}); dm2.userData.shell=true; add(comp,box(.3,.12,.004),dm2,.2,.3,sz*.582);
+/* ---------- EIXO TRASEIRO, FREIOS, CONTRAPESO, ESCADA (203.6) ---------- */
+{ const c='axleR', rx=-D.wb/2;
+  for (const sz of [-1,1]){
+    mk(c,new THREE.CylinderGeometry(D.wR,D.wR,D.wW,32),COL.tire,rx,D.wR,sz*D.tz,{k:'203.6:5',r:.9,m:0,rot:[Math.PI/2,0,0],label:'Roda traseira'});
+    mk(c,new THREE.CylinderGeometry(.1,.1,D.wW+.01,20),COL.gray,rx,D.wR,sz*D.tz,{k:'203.6:5',m:.6,rot:[Math.PI/2,0,0]});
+    mk(c,cyl(.075,.1),COL.dark,rx,D.wR,sz*(D.tz-.13),{k:['501.3:4','203.6:8'],m:.5,rot:[Math.PI/2,0,0],label:'Freio hidráulico',ex:[0,0,-sz*.25]});
+  }
+  mk(c,cyl(.04,D.tz*2-.3),COL.dark,rx,D.wR,0,{m:.5,rot:[Math.PI/2,0,0],label:'Eixo traseiro'});
+  mk(c,box(.12,.2,.6),COL.gray,-D.L/2+.1,.32,0,{k:['203.6:16R','203.6:16S','203.6:16T','203.6:16U'],m:.6,label:'Contrapeso traseiro',ex:[-.3,0,0]});
+  // escada
+  const lx=-D.L/2-.05;
+  for (const sz of [-1,1]) mk(c,box(.04,.75,.04),COL.blue,lx,.62,sz*.2,{k:['203.6:11J','203.6:11F'],m:.35});
+  for (let i=0;i<3;i++) mk(c,box(.12,.025,.42),COL.gray,lx-.01,.4+i*.22,0,{k:['203.6:11J','203.6:11F'],m:.5,label:'Escada de acesso'});
 }
-tray('trayB',-1,COL.blue); tray('trayP',1,COL.blue);
-// Baterias (lado -Z)
-for (let i=0;i<4;i++){ const g=add('batt',box(.26,.26,.18),mat('batt',COL.black,{m:.1,r:.7}),-.45+i*.3,.27,-.44);
-  add('batt',cyl(.018,.04),mat('batt',COL.red,{m:.3}),-.45+i*.3-.07,.42,-.44); add('batt',cyl(.018,.04),mat('batt',COL.dark),-.45+i*.3+.07,.42,-.44); }
-// Carregador (traseira, centro)
-add('charger',box(.3,.1,.22),mat('charger',COL.gray,{m:.6}),-.75,.49,0);
-add('charger',box(.06,.06,.06),mat('charger',COL.orange),-.75,.56,.08);
-// Unidade de força hidráulica (lado +Z)
-{ const tank=add('hpu',box(.4,.22,.18),mat('hpu',COL.black,{m:.2}),.25,.26,.44);
-  const mo=add('hpu',cyl(.07,.28),mat('hpu',COL.gray,{m:.6}),-.15,.26,.44); mo.rotation.z=Math.PI/2;
-  add('hpu',box(.14,.12,.12),mat('hpu',COL.steel,{m:.8,r:.3}),-.38,.26,.44);
-  add('hpu',box(.08,.06,.08),mat('hpu',COL.copper),-.38,.35,.44); }
-// Controles de solo (traseira, lado +Z)
-{ add('gctrl',box(.22,.28,.08),mat('gctrl',COL.gray,{m:.5}),-.95,.36,.52);
-  add('gctrl',cyl(.03,.03),mat('gctrl',COL.red),-.95,.44,.57).rotation.x=Math.PI/2;
-  add('gctrl',box(.05,.05,.03),mat('gctrl',COL.yellow),-.9,.32,.57); add('gctrl',box(.05,.05,.03),mat('gctrl',COL.dark),-1.0,.32,.57); }
-// Chicotes (linha base)
-{ const w=add('wiring',cyl(.015,1.6),mat('wiring',COL.black,{r:.8,m:0}),0,.47,.2); w.rotation.z=Math.PI/2;
-  const w2=add('wiring',cyl(.025,.9),mat('wiring',COL.red,{r:.7,m:0}),-.2,.46,-.2); w2.rotation.z=Math.PI/2; }
-// Giroflex
-{ add('beacon',cyl(.04,.06),mat('beacon',COL.dark),-1.02,.49,-.38); add('beacon',new THREE.SphereGeometry(.045,16,10,0,Math.PI*2,0,Math.PI/2),mat('beacon',COL.orange,{m:0,r:.3}),-1.02,.52,-.38); }
-
-// Tesoura: 5 níveis × (braços externos + internos)
-const scissorArms=[]; // {mesh, level, sign, z}
-{ const mo=mat('scissor',COL.blue,{m:.35}); const mi=mat('scissor',0x2a6dc6,{m:.35}); const mp=mat('scissor',COL.steel,{m:.8,r:.3});
-  for (let l=0;l<DIM.levels;l++) for (const sign of [1,-1]) for (const z of [-.5,-.4,.4,.5]){
+/* ---------- SENSORES NO CHASSI (204.3) ---------- */
+{ const c='sensors';
+  mk(c,cyl(.04,.06),COL.red,.3,.49,-.16,{k:'204.3:6',label:'Sensor de inclinação',ex:[0,.5,0]});
+  mk(c,box(.1,.02,.08),COL.dark,.3,.465,-.16,{k:'204.3:6'});
+  for (const [x,z] of [[.4,-.3],[.4,.3],[-.4,-.3]]){ mk(c,box(.06,.07,.04),COL.dark,x,.18,z,{k:'204.3:10',label:'Chave limite do pothole',ex:[0,-.2,Math.sign(z)*.2]}); mk(c,cyl(.01,.05),COL.steel,x+.03,.15,z,{k:'204.3:10',m:.8}); }
+  mk(c,cyl(.035,.05),COL.black,-.6,.49,.2,{k:'204.3:5',label:'Alarme (tom contínuo)',ex:[0,.4,0]});
+  const ed=tube(c,COL.yellow,.006,{k:'204.3:1',label:'Cabo de descida de emergência'}); ed.userData.dyn='edown';
+}
+/* ---------- POTHOLE (206.2) ---------- */
+const pothole=[];
+{ const c='pothole';
+  for (const sz of [-1,1]){
+    const b=mk(c,box(1.1,.05,.07),COL.yellow,0,.12,sz*.3,{k:sz<0?'206.2:12':'206.2:21',label:'Barra pothole'}); pothole.push(b);
+    mk(c,cyl(.012,.25),COL.steel,.4,.25,sz*.25,{k:'206.2:11',m:.7,rot:[0,0,.6],label:'Amortecedor a gás'});
+    mk(c,box(.06,.12,.02),COL.dark,-.45,.2,sz*.27,{k:'206.2:13',label:'Link da alavanca'});
+  }
+  mk(c,box(.08,.04,.5),COL.gray,-.5,.3,0,{k:['206.2:1','306.2:33'],label:'Empurrador do pothole'});
+}
+/* ---------- BANDEJA DE BATERIAS (207.4) — lado −Z ---------- */
+{ const c='batt', z0=-.44;
+  const sh={shell:true,k:['207.4:7','207.4:7A']};
+  mk(c,box(1.1,.32,.02),COL.blue,0,.27,-.585,{...sh,m:.3,label:'Bandeja de baterias (tampa)',ex:[0,0,-.4]});
+  mk(c,box(1.1,.02,.3),COL.blue,0,.115,z0,{...sh,m:.3});
+  mk(c,box(.02,.32,.3),COL.blue,.55,.27,z0,{...sh,m:.3}); mk(c,box(.02,.32,.3),COL.blue,-.55,.27,z0,{...sh,m:.3});
+  mk(c,box(.1,.06,.03),COL.black,.45,.38,-.6,{k:'207.4:13',label:'Trinco da bandeja',ex:[0,0,-.42]});
+  for (let i=0;i<4;i++){
+    const x=-.18+i*.21;
+    mk(c,box(.19,.26,.18),COL.black,x,.26,z0,{k:['207.4:10','207.4:10B'],m:.1,r:.7,label:'Bateria 6 V T105',ex:[0,.45,0]});
+    for (const [dx,cl] of [[-.05,COL.red],[.05,COL.dark]]) mk(c,cyl(.014,.035),cl,x+dx,.405,z0,{k:['207.4:10','207.4:10B'],m:.3,ex:[0,.45,0]});
+  }
+  mk(c,box(.12,.05,.08),COL.black,.55,.36,z0+.06,{k:'207.4:6',label:'Porta-fusível',ex:[0,.3,0]});
+  mk(c,box(.08,.02,.03),COL.lgray,.55,.395,z0+.06,{k:'207.4:5',m:.7,label:'Fusível 275 A',ex:[0,.45,0]});
+}
+{ const c='charger';
+  mk(c,box(.2,.17,.2),COL.gray,-.42,.24,-.44,{k:['208.1:1','208.1:1E'],m:.6,label:'Carregador de baterias',ex:[0,.35,-.3]});
+  for (let i=0;i<5;i++) mk(c,box(.005,.15,.18),COL.dark,-.5+i*.035,.24,-.44,{k:['208.1:1','208.1:1E'],m:.5,ex:[0,.35,-.3]});
+}
+/* ---------- BANDEJA DE MÓDULOS (209.4) — lado +Z ---------- */
+{ const c='module', z0=.44;
+  const sh={shell:true,k:['209.4:1','209.4:1A']};
+  mk(c,box(1.1,.32,.02),COL.blue,0,.27,.585,{...sh,m:.3,label:'Bandeja de módulos (tampa)',ex:[0,0,.4]});
+  mk(c,box(1.1,.02,.3),COL.blue,0,.115,z0,{...sh,m:.3});
+  mk(c,box(.02,.32,.3),COL.blue,.55,.27,z0,{...sh,m:.3}); mk(c,box(.02,.32,.3),COL.blue,-.55,.27,z0,{...sh,m:.3});
+  mk(c,box(.1,.06,.03),COL.black,.45,.38,.6,{k:'209.4:10',label:'Trinco da bandeja',ex:[0,0,.42]});
+  // tanque + filtro
+  mk(c,box(.34,.24,.2),COL.black,.36,.25,z0,{k:'209.4:13',m:.15,r:.6,label:'Tanque hidráulico',ex:[.1,.35,0]});
+  mk(c,cyl(.03,.03),COL.yellow,.3,.385,z0,{k:'209.4:11',label:'Tampa do filtro / bocal',ex:[.1,.5,0]});
+  mk(c,cyl(.012,.04),COL.dark,.46,.385,z0+.05,{k:'209.4:14',label:'Respiro do tanque',ex:[.1,.5,0]});
+  mk(c,cyl(.045,.16),COL.lgray,.12,.24,z0+.06,{k:['501.3:5','209.4:22'],m:.6,label:'Filtro hidráulico',ex:[0,.35,.25]});
+  mk(c,cyl(.035,.03),COL.dark,.12,.335,z0+.06,{k:['501.3:5','209.4:22'],ex:[0,.35,.25]});
+  // eletrônica
+  mk(c,box(.16,.14,.03),COL.gray,-.2,.33,.56,{k:'209.4:2',m:.5,label:'Suporte do filtro/controlador'});
+  mk(c,box(.15,.1,.05),COL.black,-.2,.33,.52,{k:'209.4:8',label:'ECU – módulo de controle Gen 5',ex:[0,.25,.35]});
+  mk(c,box(.12,.12,.05),0x3a3f46,-.45,.27,.52,{k:'209.4:26B',m:.6,label:'Controlador do motor',ex:[0,.2,.35]});
+  for (let i=0;i<5;i++) mk(c,box(.11,.008,.05),COL.steel,-.45,.21+i*.025,.55,{k:'209.4:26B',m:.8,ex:[0,.2,.35]});
+  mk(c,box(.05,.05,.05),COL.dark,-.04,.33,.53,{k:['209.4:7','209.4:5'],label:'Relé',ex:[0,.3,.35]});
+  mk(c,cyl(.03,.06),COL.dark,-.32,.38,.5,{k:'209.4:26C',label:'Contator',ex:[0,.4,.35]});
+}
+{ const c='hpu', z0=.44;
+  mk(c,cyl(.07,.24),COL.gray,-.05,.22,z0-.03,{k:'505.1:1',m:.6,rot:[0,0,Math.PI/2],label:'Motor elétrico 24 V',ex:[0,.25,.2]});
+  for (let i=0;i<4;i++) mk(c,box(.03,.02,.03),COL.dark,-.12+i*.04,.3,z0-.03,{k:['505.1:3','505.1:4'],ex:[0,.32,.2]});
+  mk(c,box(.08,.1,.1),COL.steel,.12,.22,z0-.03,{k:['505.1:7B','505.1:7A'],m:.8,r:.3,label:'Bomba de engrenagem',ex:[.15,.25,.2]});
+}
+/* ---------- CONTROLES DE SOLO (210.5) — lateral +Z, perto da roda traseira ---------- */
+{ const c='gctrl', gx=-.655, gz=.585;
+  mk(c,box(.2,.26,.012),COL.blue,gx,.3,gz+.012,{k:['210.5:17A','210.5:17B'],shell:true,m:.3,label:'Porta lateral (controle de solo)',ex:[0,0,.35]});
+  mk(c,box(.03,.06,.02),COL.black,gx+.08,.3,gz+.025,{k:['210.5:18A','210.5:18B'],shell:true,ex:[0,0,.35]});
+  mk(c,box(.18,.22,.01),COL.lgray,gx,.3,gz-.01,{k:'210.5:12',m:.4,label:'Painel de controle de solo',ex:[0,0,.15]});
+  mk(c,cyl(.022,.025),COL.dark,gx-.04,.37,gz,{k:'210.5:9',rot:[Math.PI/2,0,0],label:'Chave de ignição',ex:[0,0,.18]});
+  mk(c,box(.006,.022,.03),COL.steel,gx-.04,.37,gz+.02,{k:'210.5:9',m:.9,ex:[0,0,.18]});
+  mk(c,cyl(.03,.03),COL.red,gx+.04,.37,gz+.005,{k:'210.5:11',rot:[Math.PI/2,0,0],label:'Botão de emergência',ex:[0,0,.2]});
+  mk(c,box(.05,.03,.02),COL.black,gx-.04,.28,gz,{k:'210.5:10',label:'Horímetro',ex:[0,0,.18]});
+  mk(c,box(.03,.04,.02),COL.dark,gx+.04,.28,gz,{k:'210.5:13',label:'Chave alavanca subir/descer',ex:[0,0,.18]});
+  mk(c,cyl(.004,.04),COL.steel,gx+.04,.28,gz+.025,{k:'210.5:13',m:.9,rot:[Math.PI/2,0,0],ex:[0,0,.18]});
+  mk(c,cyl(.012,.02),COL.black,gx,.22,gz+.005,{k:'210.5:14',rot:[Math.PI/2,0,0],label:'Disjuntor 7 A',ex:[0,0,.18]});
+}
+/* ---------- MANIFOLD DE FUNÇÕES (503.1) + acumulador (214.2) + bomba manual freio (504.1) ---------- */
+{ const c='manifold', mx=.66, mz=.36;
+  mk(c,box(.12,.16,.2),COL.steel,mx,.3,mz,{k:['503.1:A','501.3:7','214.2:2'],m:.85,r:.3,label:'Manifold de funções',ex:[0,.45,.2]});
+  const valves=[['503.1:3',.06,.03,COL.dark,'Válvula solenoide 3 pos. (direção)'],['503.1:5',.06,-.05,COL.dark,'Válvula solenoide 2 pos.'],['503.1:9',-.02,.03,COL.dark,'Válvula solenoide 2 pos.'],['503.1:7',-.02,-.05,COL.yellow,'Válvula de frenagem dinâmica']];
+  for (const [k,dy,dz,col,lb] of valves){ mk(c,cyl(.018,.07),col,mx-.08,.3+dy,mz+dz,{k,rot:[0,0,Math.PI/2],label:lb,ex:[-.15,.45,.2]}); if(col===COL.dark) mk(c,cyl(.026,.04),COL.black,mx-.13,.3+dy,mz+dz,{k,rot:[0,0,Math.PI/2],ex:[-.2,.45,.2]}); }
+  mk(c,cyl(.014,.05),COL.lgray,mx+.06,.37,mz-.07,{k:['503.1:2','503.1:10'],m:.8,rot:[0,0,Math.PI/2],label:'Válvula de alívio 3700 psi',ex:[.15,.45,.2]});
+  mk(c,cyl(.014,.05),COL.lgray,mx+.06,.25,mz+.06,{k:'503.1:8',m:.8,rot:[0,0,Math.PI/2],label:'Válvula de vazão prioritária',ex:[.15,.45,.2]});
+  mk(c,cyl(.01,.03),COL.yellow,mx,.395,mz+.08,{k:'503.1:1',label:'Niple de diagnóstico',ex:[0,.6,.2]});
+  mk(c,cyl(.05,.18),COL.gray,mx-.05,.3,mz-.2,{k:['214.2:3','501.3:10'],m:.6,label:'Acumulador',ex:[0,.45,-.1]});
+  mk(c,box(.07,.07,.07),COL.steel,mx-.25,.38,.18,{k:['504.1:1','501.3:3'],m:.8,label:'Bomba manual de liberação do freio',ex:[-.1,.5,0]});
+  mk(c,cyl(.02,.03),COL.red,mx-.25,.43,.18,{k:'504.1:1',label:'Manopla da bomba manual',ex:[-.1,.55,0]});
+}
+/* ---------- CHICOTES (211.18) ---------- */
+{ const c='wiring';
+  setTube(tube(c,COL.black,.012,{k:['211.18:C','211.37:C'],label:'Chicote principal'}),[V(-.655,.3,.55),V(-.6,.47,.3),V(0,.47,.28),V(.4,.47,.25),V(.62,.35,.3)]);
+  setTube(tube(c,COL.red,.016,{k:['211.18:3','211.18:1'],label:'Cabo de bateria'}),[V(.55,.38,-.38),V(.6,.47,-.2),V(.2,.47,0),V(-.2,.47,.2),V(-.45,.33,.45)]);
+  setTube(tube(c,COL.black,.016,{k:['211.18:4'],label:'Cabo de bateria (−)'}),[V(-.2,.38,-.38),V(-.3,.47,-.1),V(-.5,.47,.2),V(-.45,.29,.45)]);
+  const pc=tube(c,COL.black,.012,{k:['211.18:10E','211.37:10E'],label:'Cabo plataforma/chassi'}); pc.userData.dyn='platcable';
+}
+/* ---------- TESOURA (306.2) ---------- */
+const arms=[];
+{ const c='scissor';
+  const INNER={0:['306.2:30','306.2:30A'],1:'306.2:29',2:'306.2:58',3:'306.2:13',4:'306.2:10A'};
+  const OUTER={0:['306.2:35A','306.2:35B'],1:'306.2:15',2:'306.2:15',3:'306.2:15',4:'306.2:11'};
+  for (let l=0;l<D.lv;l++) for (const sign of [1,-1]) for (const z of [-.5,-.4,.4,.5]){
     const outer=Math.abs(z)>.45; if ((sign===1)!==outer) continue;
-    const m=add('scissor',box(DIM.armL,.09,.05),outer?mo:mi); scissorArms.push({mesh:m,level:l,sign,z});
+    const m=mk(c,box(D.armL,.09,.05),outer?COL.blue:COL.blue2,0,0,0,{k:outer?OUTER[l]:INNER[l],m:.35,label:(outer?'Braço externo nº ':'Braço interno nº ')+(l+1)});
+    arms.push({m,l,sign,z});
   }
-  // tubos transversais nas extremidades de cada nível
-  for (let l=0;l<=DIM.levels;l++) for (const end of [-1,1]){ const t=add('scissor',cyl(.03,1.0),mp); t.rotation.x=Math.PI/2; scissorArms.push({mesh:t,level:l,end,cross:true}); }
-  // pinos centrais
-  for (let l=0;l<DIM.levels;l++){ const p=add('scissor',cyl(.025,1.06),mp); p.rotation.x=Math.PI/2; scissorArms.push({mesh:p,level:l,center:true}); }
-  // pontes de cabo
-  for (let l=0;l<DIM.levels;l++){ const c=add('scissor',box(.05,.04,.04),mat('scissor',COL.dark)); scissorArms.push({mesh:c,level:l,bridge:true}); }
+  for (let l=0;l<=D.lv;l++) for (const end of [-1,1]){ const t=mk(c,cyl(.03,1.0),COL.steel,0,0,0,{k:'306.2:25',m:.8,rot:[Math.PI/2,0,0],label:'Pino longo da tesoura'}); arms.push({m:t,l,end,cross:true}); }
+  for (let l=0;l<D.lv;l++){ const p=mk(c,cyl(.025,1.06),COL.steel,0,0,0,{k:'306.2:50',m:.8,rot:[Math.PI/2,0,0],label:'Pino curto da tesoura'}); arms.push({m:p,l,center:true}); }
+  for (let l=0;l<D.lv;l++){ const b=mk(c,box(.06,.04,.04),COL.dark,0,0,0,{k:['306.2:53','306.2:54','306.2:55','306.2:56','306.2:57'],label:'Ponte de cabos'}); arms.push({m:b,l,bridge:true}); }
+  const sa=mk(c,box(.05,.02,.5),COL.yellow,0,0,0,{k:'306.2:24',label:'Braço de segurança'}); arms.push({m:sa,safety:true});
 }
-// Cilindro de elevação
-const cylBarrel=add('cyl',cyl(.065,1,24),mat('cyl',COL.blue,{m:.4}));
-const cylRod=add('cyl',cyl(.032,1,20),mat('cyl',0xe8edf2,{m:.95,r:.15}));
-const cylValve=add('cyl',box(.1,.08,.1),mat('cyl',COL.steel,{m:.8}));
-const cylCoil=add('cyl',cyl(.03,.07),mat('cyl',COL.dark));
-// Mangueiras
-const hose1=add('hoses',cyl(.014,1,10),mat('hoses',COL.black,{r:.8,m:0}));
-const hose2=add('hoses',cyl(.014,1,10),mat('hoses',COL.black,{r:.8,m:0}));
-
-// Plataforma (grupo que sobe)
-const plat = new THREE.Group(); root.add(plat);
-for (const k of ['deck','outlet','pctrl','overload']) { root.remove(parts[k].group); plat.add(parts[k].group); }
-const extG = new THREE.Group(); parts.deck.group.add(extG);
-{ const md=mat('deck',COL.gray,{m:.5,r:.6}); const mr=mat('deck',COL.blue,{m:.35}); const mk=mat('deck',COL.yellow,{m:.1});
-  add('deck',box(DIM.deckL,.04,DIM.deckW),md,0,DIM.deckT-.02,0);
-  add('deck',box(DIM.deckL,DIM.deckT-.04,.06),mr,0,(DIM.deckT-.04)/2,DIM.deckW/2-.03); add('deck',box(DIM.deckL,DIM.deckT-.04,.06),mr,0,(DIM.deckT-.04)/2,-DIM.deckW/2+.03);
-  // guarda-corpos fixos (traseira e laterais traseiras)
-  const rails=(L,x0,g,withBack,withFront)=>{
-    for (const z of [-1,1]){ for (const rx of [x0-L/2+.03,x0,x0+L/2-.03]) add('deck',cyl(.022,DIM.railH),mr,rx,DIM.deckT+DIM.railH/2,z*(DIM.deckW/2-.03),g);
-      for (const h of [.5,1.08]) add('deck',box(L,.04,.04),mr,x0,DIM.deckT+h,z*(DIM.deckW/2-.03),g);
-      add('deck',box(L,.1,.02),mk,x0,DIM.deckT+.05,z*(DIM.deckW/2-.03),g); }
-    const ends=[]; if (withBack) ends.push(x0-L/2+.03); if (withFront) ends.push(x0+L/2-.03);
-    for (const ex of ends) for (const h of [.5,1.08]) add('deck',box(.04,.04,DIM.deckW-.06),mr,ex,DIM.deckT+h,0,g);
+/* ---------- CILINDROS (506.12) ---------- */
+const CYL={};
+{ const c='cyl';
+  CYL.lowB=mk(c,cyl(.07,1,24),COL.blue,0,0,0,{k:['506.12:2D','501.3:1'],m:.4,label:'Cilindro de elevação inferior'});
+  CYL.lowR=mk(c,cyl(.035,1,20),0xe8edf2,0,0,0,{k:['506.12:2D','501.3:1'],m:.95,r:.15});
+  CYL.upB=mk(c,cyl(.06,1,24),COL.blue2,0,0,0,{k:['506.12:2C','501.3:1'],m:.4,label:'Cilindro de elevação superior'});
+  CYL.upR=mk(c,cyl(.03,1,20),0xe8edf2,0,0,0,{k:['506.12:2C','501.3:1'],m:.95,r:.15});
+  CYL.valve=mk(c,box(.1,.08,.1),COL.steel,0,0,0,{k:['506.12:10'],m:.8,label:'Válvula de descida'});
+  CYL.coil=mk(c,cyl(.03,.07),COL.black,0,0,0,{k:['506.12:9','506.12:8'],label:'Bobina 20 V DC'});
+  CYL.relief=mk(c,cyl(.015,.05),COL.lgray,0,0,0,{k:['506.12:5'],m:.8,rot:[0,0,Math.PI/2],label:'Válvula de alívio 2500 psi'});
+}
+/* ---------- SOBRECARGA / LIMITE (702.3) ---------- */
+const OVL={};
+{ const c='overload';
+  OVL.ps=mk(c,cyl(.018,.06),COL.dark,0,0,0,{k:'702.3:6',label:'Pressostato de sobrecarga'});
+  OVL.ls=mk(c,box(.06,.07,.04),COL.dark,0,0,0,{k:['702.3:13','702.3:17','702.3:17A'],label:'Chave limite de elevação'});
+  OVL.ptr=mk(c,box(.15,.02,.03),COL.yellow,0,0,0,{k:'702.3:3',label:'Ponteiro'});
+}
+/* ---------- MANGUEIRAS (508.3) ---------- */
+const HOSE={};
+{ const c='hyd', H=(id,k,lb,col=COL.black,r=.011)=>{ HOSE[id]=tube(c,col,r,{k,label:lb}); };
+  H('press','508.3:11','Mangueira de pressão bomba → manifold');
+  H('filt','508.3:12D','Mangueira manifold → filtro');
+  H('drvL','508.3:13E','Mangueira motor de tração esq.'); H('drvR','508.3:14E','Mangueira motor de tração dir.');
+  H('steer','508.3:15D','Mangueira cilindro de direção');
+  H('brk','508.3:16D','Mangueira de freio'); H('brkL','508.3:17B','Mangueira manifold de freio → freio esq.'); H('brkR','508.3:18B','Mangueira manifold de freio → freio dir.');
+  H('lift','508.3:19','Mangueira de elevação manifold → cilindro'); H('low','508.3:25','Mangueira do cilindro inferior');
+  H('up','508.3:20','Mangueira do cilindro superior (297 pol)',COL.black,.01);
+  H('draw','508.3:29','Tubo de sucção',COL.lgray,.014); H('ret','508.3:30','Tubo de retorno',COL.lgray,.012);
+  H('acc','508.3:31','Mangueira do acumulador');
+  const fx=D.wb/2, rx=-D.wb/2, M=V(.6,.3,.3);
+  setTube(HOSE.press,[V(.16,.22,.41),V(.3,.12,.3),V(.5,.15,.3),M]);
+  setTube(HOSE.filt,[V(.6,.25,.35),V(.4,.12,.4),V(.12,.16,.5)]);
+  setTube(HOSE.drvL,[V(.62,.26,.28),V(.8,.2,.05),V(.85,.2,-.25),V(fx,.19,-.38)]);
+  setTube(HOSE.drvR,[V(.64,.24,.32),V(.82,.18,.38),V(fx,.19,.38)]);
+  setTube(HOSE.steer,[V(.62,.34,.3),V(.75,.33,.2),V(fx-.2,.31,.14)]);
+  setTube(HOSE.brk,[V(.55,.28,.3),V(.2,.13,.15),V(-.3,.13,.05),V(-.58,.3,.18),V(-.6,.38,.18)]);
+  setTube(HOSE.brkL,[V(-.6,.36,.18),V(-.8,.2,0),V(rx,.19,-.36)]);
+  setTube(HOSE.brkR,[V(-.6,.36,.2),V(-.8,.2,.25),V(rx,.19,.36)]);
+  setTube(HOSE.draw,[V(.36,.15,.44),V(.25,.12,.42),V(.14,.2,.41)]);
+  setTube(HOSE.ret,[V(.6,.36,.38),V(.5,.42,.42),V(.4,.38,.44)]);
+  setTube(HOSE.acc,[V(.6,.3,.25),V(.6,.3,.16)]);
+}
+/* ---------- PLATAFORMA (403.5) ---------- */
+const extG=new THREE.Group(); G.deck.add(extG);
+{ const c='deck';
+  mk(c,box(D.deckL,.04,D.deckW),COL.gray,0,D.deckT-.02,0,{k:['403.5:A'],m:.5,label:'Deck principal'});
+  for (const sz of [-1,1]) mk(c,box(D.deckL,D.deckT-.04,.06),COL.blue,0,(D.deckT-.04)/2,sz*(D.deckW/2-.03),{m:.35});
+  const RAIL=(L,x0,g,k,back,front,lb)=>{
+    for (const sz of [-1,1]){ const kk=Array.isArray(k)?k[sz<0?0:1]:k;
+      for (const rx of [x0-L/2+.03,x0,x0+L/2-.03]) mk(c,cyl(.022,D.railH),COL.blue,rx,D.deckT+D.railH/2,sz*(D.deckW/2-.03),{parent:g,k:kk,m:.35,label:lb});
+      for (const h of [.5,D.railH-.02]) mk(c,box(L,.04,.04),COL.blue,x0,D.deckT+h,sz*(D.deckW/2-.03),{parent:g,k:kk,m:.35,label:lb});
+      mk(c,box(L,.1,.02),COL.yellow,x0,D.deckT+.05,sz*(D.deckW/2-.03),{parent:g,k:kk,m:.1}); }
+    const ends=[]; if (back) ends.push(x0-L/2+.03); if (front) ends.push(x0+L/2-.03);
+    for (const ex of ends) for (const h of [.5,D.railH-.02]) mk(c,box(.04,.04,D.deckW-.06),COL.blue,ex,D.deckT+h,0,{parent:g,k:back&&!front?['403.5:21A','403.5:21D']:'403.5:37',m:.35,label:back&&!front?'Portão de entrada':'Guarda-corpo frontal da extensão'});
   };
-  rails(1.4,-DIM.deckL/2+.7,null,true,false);
-  // extensão (desliza para frente)
-  add('deck',box(1.5,.04,DIM.deckW-.14),mat('deck',0xaab2bb,{m:.5}),.0,DIM.deckT+.005,0,extG);
-  rails(1.5,0,extG,false,true);
-  extG.position.x = DIM.deckL/2-.75;
+  RAIL(1.4,-D.deckL/2+.7,null,['403.5:29','403.5:17'],true,false,'Guarda-corpo do deck principal');
+  mk(c,box(1.5,.04,D.deckW-.14),0xaab2bb,0,D.deckT+.005,0,{parent:extG,k:'403.5:34',m:.5,label:'Deck de extensão'});
+  RAIL(1.5,0,extG,['403.5:35','403.5:36'],false,true,'Guarda-corpo da extensão');
+  mk(c,box(.06,.04,.06),COL.dark,.6,D.deckT+.03,-D.deckW/2+.14,{parent:extG,k:['403.5:7','403.5:8'],label:'Pedal da trava da extensão'});
+  extG.position.x = D.deckL/2-.75;
+  mk(c,box(.1,.1,.06),COL.dark,-D.deckL/2+.2,D.deckT+.75,D.deckW/2-.07,{k:['403.5:31A','403.5:31B'],label:'Caixa porta-manual'});
 }
-add('outlet',box(.08,.1,.05),mat('outlet',COL.yellow),-DIM.deckL/2+.45,DIM.deckT+.35,-DIM.deckW/2+.06);
-{ add('pctrl',box(.34,.22,.14),mat('pctrl',COL.dark,{m:.3}),-DIM.deckL/2+.25,DIM.deckT+.98,DIM.deckW/2-.03);
-  add('pctrl',cyl(.016,.12),mat('pctrl',COL.black),-DIM.deckL/2+.2,DIM.deckT+1.14,DIM.deckW/2-.03);
-  add('pctrl',new THREE.SphereGeometry(.03,12,10),mat('pctrl',COL.red),-DIM.deckL/2+.33,DIM.deckT+1.11,DIM.deckW/2-.03); }
-add('overload',box(.16,.05,.1),mat('overload',COL.green),.2,-.03,0);
-
-// Vetores de vista explodida
-const EXP = { trayB:[0,0,-.7], trayP:[0,0,.7], batt:[0,.35,-1.1], hpu:[0,.35,1.1], charger:[-.6,.5,0], gctrl:[-.6,.2,1.2], wiring:[0,.7,0], tilt:[.3,.9,-.3],
-  wheelsF:[.6,0,0], axleR:[-.6,0,0], pothole:[0,-.05,0], beacon:[-.4,.6,-.4], deck:[0,.9,0], pctrl:[-.3,1.4,.5], outlet:[0,.6,-.6], overload:[0,-.4,0], cyl:[0,0,0], hoses:[0,0,0] };
-for (const [k,v] of Object.entries(EXP)) if (parts[k]) parts[k].exp.set(...v);
-
-/* ============ CINEMÁTICA ============ */
-const st = { lift:0, shell:1, ext:0, exp:0, sel:null, iso:false };
-function update(){
-  const stowH=.105, maxH=(DIM.maxDeck-DIM.chTop-DIM.deckT-.06)/DIM.levels;
-  const h = stowH + (maxH-stowH)*st.lift;                 // altura por nível
-  const th = Math.asin(Math.min(h/DIM.armL,.999));
-  const a = DIM.armL*Math.cos(th)/2;                       // meia projeção horizontal
-  const y0 = DIM.chTop+.06;
-  for (const s of scissorArms){
-    const m=s.mesh;
-    if (s.cross){ m.position.set(s.end*a,y0+s.level*h,0); continue; }
-    if (s.center){ m.position.set(0,y0+s.level*h+h/2,0); continue; }
-    if (s.bridge){ m.position.set(-a*.55,y0+s.level*h+h*.3,.46); continue; }
-    m.position.set(0,y0+s.level*h+h/2,s.z); m.rotation.set(0,0,s.sign*th);
+{ const c='outlet';
+  mk(c,box(.08,.1,.05),COL.yellow,-D.deckL/2+.5,D.deckT+.35,-D.deckW/2+.06,{k:['405.1:1','405.1:5'],label:'Tomada na plataforma',ex:[0,.2,.2]});
+  mk(c,box(.06,.04,.02),COL.dark,-D.deckL/2+.5,D.deckT+.37,-D.deckW/2+.09,{k:'405.1:3',ex:[0,.2,.25]});
+}
+/* ---------- CAIXA DE CONTROLE GEN 5 (406.1) + JOYSTICK (407.1) ---------- */
+const BOX=new THREE.Group(); G.pctrl.add(BOX);
+BOX.position.set(-D.deckL/2+.42, D.deckT+D.railH-.14, D.deckW/2-.17);  // pendurada no guarda-corpo lateral (lado +Z), perto do portão
+{ const c='pctrl', P={parent:BOX};
+  // suporte (forming) atrás, lado do guarda-corpo
+  mk(c,box(.32,.24,.006),COL.gray,0,-.02,.11,{...P,k:'406.1:6',m:.5,label:'Suporte da caixa de controle',ex:[0,0,.25]});
+  mk(c,box(.32,.006,.07),COL.gray,0,.1,.13,{...P,k:'406.1:6',m:.5,ex:[0,0,.25]});
+  mk(c,cyl(.008,.02),COL.steel,.1,-.12,.1,{...P,k:['406.1:7','406.1:8'],m:.9,rot:[Math.PI/2,0,0],label:'Parafuso + arruela de pressão',ex:[0,-.05,.35]});
+  // tampa inferior
+  mk(c,box(.34,.025,.2),COL.dark,0,-.0125,0,{...P,k:'406.1:9',label:'Tampa inferior Gen 5',ex:[0,-.22,0]});
+  // carcaça superior (casca)
+  const S={...P,k:'406.1:3',shell:true,label:'Carcaça superior Gen 5',ex:[0,.28,0]};
+  mk(c,box(.34,.012,.2),COL.black,0,.124,0,S);
+  mk(c,box(.34,.12,.012),COL.black,0,.064,-.094,S); mk(c,box(.34,.12,.012),COL.black,0,.064,.094,S);
+  mk(c,box(.012,.12,.2),COL.black,-.164,.064,0,S); mk(c,box(.012,.12,.2),COL.black,.164,.064,0,S);
+  // adesivo do painel
+  mk(c,box(.14,.002,.12),COL.yellow,.08,.131,-.01,{...P,k:['406.1:12','403.5:1'],shell:true,m:0,label:'Adesivo do painel',ex:[0,.3,0]});
+  // placa de circuito + atuadores
+  mk(c,box(.15,.006,.11),COL.pcb,.07,.085,-.01,{...P,k:'406.1:5',m:.2,r:.5,label:'Placa de circuito Gen 5',ex:[0,.14,0]});
+  for (let i=0;i<4;i++) for (let j=0;j<2;j++) mk(c,cyl(.008,.03),0xdfe8f0,.03+i*.03,.105,-.04+j*.05,{...P,k:'406.1:5',m:.1,r:.2,label:'Atuador dos botões',ex:[0,.2,0]});
+  mk(c,box(.03,.012,.02),COL.black,.13,.09,.03,{...P,k:'406.1:5',ex:[0,.14,0]});
+  // botão de emergência + contato
+  mk(c,cyl(.028,.025),COL.red,-.12,.15,.05,{...P,k:'406.1:10',label:'Botão cogumelo de emergência',ex:[0,.42,0]});
+  mk(c,cyl(.012,.03),COL.lgray,-.12,.125,.05,{...P,k:'406.1:10',ex:[0,.36,0]});
+  mk(c,box(.03,.03,.035),0xdfe8f0,-.12,.09,.05,{...P,k:'406.1:11',m:.1,label:'Bloco de contato NF',ex:[0,.18,0]});
+  // alarme na lateral
+  mk(c,cyl(.022,.03),COL.black,.18,.07,.02,{...P,k:'406.1:4',rot:[0,0,Math.PI/2],label:'Alarme 12 V',ex:[.22,.05,0]});
+  mk(c,cyl(.026,.008),COL.dark,.172,.07,.02,{...P,k:'406.1:4',rot:[0,0,Math.PI/2],ex:[.18,.05,0]});
+  // cabo espiral
+  mk(c,cyl(.016,.04),COL.dark,-.18,.05,-.04,{...P,k:'406.1:2',rot:[0,0,Math.PI/2],label:'Conector do cabo espiral',ex:[-.18,0,0]});
+  { const pts=[]; for (let t=0;t<=1;t+=.01){ const a=t*Math.PI*2*9; pts.push(V(-.21+Math.cos(a)*.02,.05-t*.42,-.04+Math.sin(a)*.02)); }
+    const cc=mk(c,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),400,.005,6,false),COL.black,0,0,0,{...P,k:'406.1:2',label:'Cabo espiral Gen 5',ex:[-.18,0,0]}); }
+  // JOYSTICK (407.1)
+  const J={...P}, jx=-.05, jz=-.01;
+  mk(c,box(.07,.07,.07),COL.dark,jx,.08,jz,{...J,k:['407.1:A','407.1:B','406.1:1'],m:.4,label:'Corpo do joystick',ex:[0,.36,0]});
+  mk(c,box(.04,.015,.03),COL.black,jx,.038,jz,{...J,k:'407.1:7',label:'Conector do joystick',ex:[0,.25,0]});
+  mk(c,cone(.03,.018,.035,16),COL.black,jx,.145,jz,{...J,k:'407.1:6',r:.9,m:0,label:'Coifa (sanfona) do joystick',ex:[0,.5,0]});
+  mk(c,new THREE.CapsuleGeometry(.018,.09,6,12),0x3b3f45,jx,.215,jz,{...J,k:['407.1:5','407.1:3'],r:.8,m:.05,label:'Manopla do joystick',ex:[0,.62,0]});
+  for (let i=0;i<6;i++) mk(c,new THREE.TorusGeometry(.019,.003,6,16),COL.black,jx,.18+i*.012,jz,{...J,k:'407.1:5',rot:[Math.PI/2,0,0],ex:[0,.62,0]});
+  mk(c,box(.012,.03,.014),COL.yellow,jx+.022,.2,jz,{...J,k:'407.1:1',label:'Gatilho de habilitação',ex:[.08,.62,0]});
+  mk(c,box(.02,.008,.012),COL.red,jx,.278,jz,{...J,k:['407.1:2','407.1:3'],label:'Chave de direção (polegar)',ex:[0,.78,0]});
+  mk(c,cyl(.014,.012),COL.black,jx,.27,jz,{...J,k:'407.1:4',r:.9,m:0,label:'Coifa da chave de direção',ex:[0,.72,0]});
+}
+// fio do joystick até a placa (dentro)
+{ const w=mk('pctrl',new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(-.05,.035,-.01),V(0,.03,-.02),V(.05,.07,-.02)]),20,.003,6),COL.orange,0,0,0,{parent:BOX,k:'407.1:7',ex:[0,.25,0]}); }
+/* ---------- GIROFLEX / BUZINA (601.2) ---------- */
+{ const c='beacon';
+  mk(c,cyl(.04,.06),COL.dark,-D.L/2+.18,.49,-.4,{k:'601.2:8C'}); mk(c,new THREE.SphereGeometry(.045,16,10,0,Math.PI*2,0,Math.PI/2),COL.orange,-D.L/2+.18,.52,-.4,{k:'601.2:8C',m:0,r:.3,label:'Giroflex'});
+  mk(c,cyl(.035,.04),COL.dark,.85,.2,0,{k:'601.2:1',rot:[0,0,Math.PI/2],label:'Buzina 24 V'});
+  mk(c,cyl(.03,.04),COL.black,-.85,.25,0,{k:'601.2:5',label:'Alarme tom contínuo'});
+}
+/* ---------- ADESIVOS (120.1 / 119.1) ---------- */
+{ const c='decals';
+  for (const [x,y,z,w,h,col,lb] of [[-.3,.3,-.597,.18,.1,COL.white,'Adesivos laterais (bandeja de baterias)'],[.25,.32,-.597,.12,.06,COL.yellow,'Adesivo de perigo'],[-.3,.3,.597,.18,.1,COL.white,'Adesivos laterais (bandeja de módulos)'],[.2,.33,.597,.12,.06,COL.yellow,'Adesivo de perigo'],[.0,.36,-.33,.4,.06,COL.white,'Adesivo cosmético GS-3246']]){
+    mk(c,box(w,h,.004),col,x,y,z,{k:['120.1:A','119.1:A'],m:0,r:.8,label:lb});
   }
-  const topY = y0+DIM.levels*h+.03;
-  plat.position.y = topY;
-  extG.position.x = DIM.deckL/2-.75 + DIM.extMax*st.ext;
-  // cilindro: do tubo inferior (nível 0, traseira) até o centro do nível 2
-  const p1=new THREE.Vector3(-a*.7,y0+.05,0), p2=new THREE.Vector3(a*.25,y0+h*1.55,0);
-  const L=p1.distanceTo(p2), bl=Math.min(L,.95);
-  const dir=new THREE.Vector3().subVectors(p2,p1).normalize();
-  between(cylBarrel,p1,p1.clone().addScaledVector(dir,bl)); between(cylRod,p1.clone().addScaledVector(dir,bl*.85),p2);
-  cylValve.position.copy(p1).addScaledVector(dir,.08).add(new THREE.Vector3(0,.0,.1)); cylCoil.position.copy(cylValve.position).add(new THREE.Vector3(0,.07,0));
-  // mangueiras: da unidade de força ao cilindro
-  const hp=new THREE.Vector3(-.38,.38,.38); const hm=new THREE.Vector3(-a*.7,y0+.02,.2);
-  between(hose1,hp,hm); between(hose2,hm,cylValve.position.clone());
-  // proteção contra buracos desce ao elevar
+}
+
+/* ---------- VISTA EXPLODIDA (por conjunto) ---------- */
+const EXP = { batt:[0,0,-.55], charger:[0,0,-.55], module:[0,0,.55], hpu:[0,0,.55], gctrl:[0,0,.3], manifold:[.15,.25,.25], wiring:[0,.55,0],
+  sensors:[0,.6,0], steer:[.55,0,0], axleR:[-.55,0,0], pothole:[0,-.04,0], beacon:[0,.55,0], deck:[0,.9,0], pctrl:[-.2,1.3,.5], outlet:[0,.6,-.4], overload:[0,0,-.3], decals:[0,0,0], hyd:[0,0,0], cyl:[0,0,0] };
+for (const [k,v] of Object.entries(EXP)) G[k].userData.exp.set(...v);
+for (const me of MESHES) if (me.userData.ex) me.userData.base = me.position.clone();
+
+/* ============ ESTADO + CINEMÁTICA ============ */
+const st = { lift:0, shell:1, ext:0, exp:0, sel:null, key:null, iso:false, inside:false };
+let lastLift=-1;
+function update(){
+  const stowH=.105, maxH=(D.maxDeck-D.chTop-D.deckT-.06)/D.lv;
+  const h=stowH+(maxH-stowH)*st.lift, th=Math.asin(Math.min(h/D.armL,.999)), a=D.armL*Math.cos(th)/2, y0=D.chTop+.06;
+  for (const s of arms){ const m=s.m;
+    if (s.cross){ m.position.set(s.end*a,y0+s.l*h,0); continue; }
+    if (s.center){ m.position.set(0,y0+s.l*h+h/2,0); continue; }
+    if (s.bridge){ m.position.set(-a*.55,y0+s.l*h+h*.3,.46); continue; }
+    if (s.safety){ m.position.set(-a*.3,y0+h*.5,0); m.rotation.set(0,0,0); continue; }
+    m.position.set(0,y0+s.l*h+h/2,s.z); m.rotation.set(0,0,s.sign*th);
+  }
+  const topY=y0+D.lv*h+.03; plat.position.y=topY;
+  extG.position.x = D.deckL/2-.75 + D.extMax*st.ext;
+  // cilindros
+  const cylPlace=(B,R,p1,p2,bmax)=>{ const L=p1.distanceTo(p2), bl=Math.min(L*.9,bmax), dir=V().subVectors(p2,p1).normalize(); between(B,p1,p1.clone().addScaledVector(dir,bl)); between(R,p1.clone().addScaledVector(dir,bl*.85),p2); return dir; };
+  const lp1=V(-a*.7,y0+.05,0), lp2=V(a*.2,y0+h*1.55,0); cylPlace(CYL.lowB,CYL.lowR,lp1,lp2,.95);
+  const up1=V(-a*.6,y0+h*2.1,0), up2=V(a*.25,y0+h*3.6,0); cylPlace(CYL.upB,CYL.upR,up1,up2,.9);
+  CYL.valve.position.copy(lp1).add(V(.07,.02,.1)); CYL.coil.position.copy(CYL.valve.position).add(V(0,.075,0));
+  CYL.relief.position.copy(CYL.valve.position).add(V(.07,0,0));
+  OVL.ps.position.copy(lp1).add(V(.05,.0,-.11)); OVL.ls.position.set(-a+.12,y0+.06,.42); OVL.ptr.position.set(-a+.05,y0+.02,.46);
+  // mangueiras dinâmicas
+  if (Math.abs(lastLift-st.lift)>1e-4){
+    lastLift=st.lift;
+    setTube(HOSE.lift,[V(.58,.34,.26),V(.3,.42,.2),V(-a*.4,y0+.03,.15),CYL.valve.position.clone().add(V(0,0,.05))]);
+    setTube(HOSE.low,[CYL.valve.position.clone().add(V(-.04,.03,0)),lp1.clone().add(V(-.03,.05,.05))]);
+    const ub=[]; for (let l=0;l<=2;l++) ub.push(V(-a*.55,y0+l*h+h*.3,.4));
+    setTube(HOSE.up,[CYL.valve.position.clone().add(V(0,.02,.06)),...ub,up1.clone().add(V(0,0,.07))]);
+    const pcPts=[V(-.655,.32,.55),V(-a*.55,y0+.05,.46)]; for (let l=0;l<D.lv;l++) pcPts.push(V(-a*.55,y0+l*h+h*.3+.02,.48)); pcPts.push(V(-a*.55,topY-.02,.48),V(-D.deckL/2+.35,topY+.1,D.deckW/2-.1));
+    setTube(COMPM.wiring.find(m=>m.userData.dyn==='platcable'),pcPts);
+    setTube(COMPM.sensors.find(m=>m.userData.dyn==='edown'),[V(-.655,.3,.5),V(-.6,.47,.3),V(-a*.7+.05,y0+.06,.12),CYL.valve.position.clone()]);
+  }
   pothole.forEach(b=>b.position.y = st.lift>.02 ? .05 : .12);
-  // vista explodida
-  for (const [k,p] of Object.entries(parts)){ p.group.position.copy(p.base).addScaledVector(p.exp,st.exp); }
-  document.getElementById('vLift').textContent = (topY+DIM.deckT-.0).toFixed(2).replace('.',',')+' m';
+  // explodida
+  for (const k in G) G[k].position.copy(G[k].userData.exp).multiplyScalar(st.sel===k?0:st.exp);
+  for (const me of MESHES) if (me.userData.base) me.position.copy(me.userData.base).addScaledVector(me.userData.ex, st.sel===me.userData.comp ? st.exp : st.exp*.35);
+  $('vLift').textContent=(topY+D.deckT).toFixed(2).replace('.',',')+' m';
   applyLook();
 }
+const HI=new THREE.Color(), KEYC=new THREE.Color(0xff5a00), BLACK=new THREE.Color(0);
 function applyLook(){
-  const hi=new THREE.Color(css('--hi'));
-  for (const [k,p] of Object.entries(parts)){
-    const isSel = st.sel===k;
-    for (const m of p.mats){
-      let op = m.userData.shell ? st.shell : 1;
-      if (st.sel && !isSel) op = Math.min(op, st.iso ? .05 : .22);   // raio-X: o resto fica translúcido
-      m.opacity = op; m.depthWrite = op>.6; m.visible = op>.01;
-      m.emissive.copy(isSel?hi:new THREE.Color(0)); m.emissiveIntensity = isSel?.55:0;
+  HI.set(css('--hi'));
+  const hasKey = st.key && KEYM[st.key];
+  for (const me of MESHES){
+    const u=me.userData, mat=me.material, inSel=st.sel===u.comp, isKey=hasKey && u.keys.includes(st.key);
+    let op=u.shell?st.shell:1;
+    if (st.sel){
+      if (!inSel && !isKey) op=Math.min(op, st.iso?.03:.1);
+      else if (u.shell && st.inside && !isKey) op=Math.min(op,.1);
+      else if (hasKey && !isKey) op=Math.min(op,.5);
     }
+    mat.opacity=op; mat.depthWrite=op>.6; me.visible=op>.015;
+    const hl = st.sel && (isKey || (inSel && !hasKey));
+    mat.emissive.copy(hl?(isKey?KEYC:HI):BLACK); mat.emissiveIntensity=hl?(isKey?.85:.4):0;
   }
 }
 
 /* ============ CÂMERA ============ */
 let fly=null;
-function focusComp(k){
-  if (!parts[k]) return;
-  const b=new THREE.Box3(); parts[k].meshes.forEach(m=>{ if(m.visible!==false) b.expandByObject(m); });
+function focus(meshes, extra=1){
+  const b=new THREE.Box3(); for (const m of meshes){ if(m.visible===false || (meshes.length>1 && m.userData.noFocus)) continue; m.updateWorldMatrix(true,false); b.expandByObject(m); }
   if (b.isEmpty()) return;
-  const c=b.getCenter(new THREE.Vector3()); const r=Math.max(b.getSize(new THREE.Vector3()).length(),.6);
-  const dir=new THREE.Vector3().subVectors(camera.position,controls.target).normalize();
-  if (dir.y<.15) dir.y=.35; dir.normalize();
-  fly={t:0,fromP:camera.position.clone(),fromT:controls.target.clone(),toT:c,toP:c.clone().addScaledVector(dir,(r*1.5+2.2)*(matchMedia('(max-width:760px)').matches?1.6:1))};
+  const c=b.getCenter(V()), r=Math.max(b.getSize(V()).length(),.12);
+  const dir=V().subVectors(camera.position,controls.target).normalize(); if (dir.y<.2) dir.y=.4; dir.normalize();
+  const mob=matchMedia('(max-width:760px)').matches;
+  const dist=(r*1.3+.3)*extra*(mob?1.9:1);
+  fly={t:0,fromP:camera.position.clone(),fromT:controls.target.clone(),toT:c,toP:c.clone().addScaledVector(dir,dist)};
 }
-// peças escondidas dentro da tesoura recolhida: sobe a plataforma para mostrar
-const NEEDS_LIFT={cyl:.3,hoses:.3,scissor:.25,overload:.15};
-let liftAnim=null;
-function revealFor(k){ const need=NEEDS_LIFT[k]; if(need && st.lift<need) liftAnim={from:st.lift,to:need,t:0}; }
-// centraliza a cena na área livre (fora do painel lateral / bottom sheet)
+function resetView(){ const ty=plat.position.y*.5+.4; fly={t:0,fromP:camera.position.clone(),fromT:controls.target.clone(),toT:V(0,ty,0),toP:V(4.4,ty+2.1+st.lift*3,5+st.lift*6)}; }
 function viewOffset(){
-  const W=innerWidth,H=innerHeight, mob=matchMedia('(max-width:760px)').matches;
-  const info=$('info').getBoundingClientRect();
-  if (mob){ const dy=Math.round(Math.max(0,H-info.top)/2); camera.setViewOffset(W,H,0,dy,W,H); }
-  else { const dx=Math.round(Math.max(0,W-info.left+12)/2); camera.setViewOffset(W,H,dx,0,W,H); }
+  const W=innerWidth,H=innerHeight, mob=matchMedia('(max-width:760px)').matches, info=$('info').getBoundingClientRect();
+  if (mob) camera.setViewOffset(W,H,0,Math.round(Math.max(0,H-info.top)/2-55),W,H);
+  else camera.setViewOffset(W,H,Math.round(Math.max(0,W-info.left+12)/2),0,W,H);
   camera.updateProjectionMatrix();
 }
-function resetView(){ const ty=plat.position.y*.5+.4; fly={t:0,fromP:camera.position.clone(),fromT:controls.target.clone(),toT:new THREE.Vector3(0,ty,0),toP:new THREE.Vector3(4.6,ty+2.2+st.lift*3,5.2+st.lift*6)}; }
+// peças escondidas na tesoura fechada → sobe a plataforma
+const NEEDS_LIFT={cyl:.32,overload:.2,scissor:.25};
+let liftAnim=null;
+function revealFor(comp){ const need=NEEDS_LIFT[comp]; if(need && st.lift<need) liftAnim={from:st.lift,to:need,t:0}; }
 
 /* ============ UI ============ */
-let DB=[];
-const $=id=>document.getElementById(id);
+let DATA=null, P=[];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function rowHTML(p,showComp){
-  const k=SEC2COMP[p.section]; const cn=k?COMPS[k].n:'';
-  return `<div class="row" data-pn="${esc(p.pn)}" data-comp="${k||''}"><span class="pn">${esc(p.pn)}</span><span class="d">${esc(p.desc)}</span><span class="q">${p.qty?'×'+esc(p.qty):''}</span>`+
-    (showComp?`<span class="c">📍 ${esc(cn)} · ${esc(p.section)} ${esc(SEC_PT[p.section]||p.section_name)}</span>`:'')+
-    (p.note?`<span class="n">${esc(p.note)}</span>`:'')+`</div>`;
+const keyOf=p=>p.s+':'+p.i;
+const compOf=p=>DATA.secoes[p.s]?.c;
+const secName=s=>DATA.secoes[s]?.pt||s;
+function rowHTML(p,showLoc){
+  const k=keyOf(p), has=!!KEYM[k];
+  return `<div class="row${p.sub?' sub':''}${st.key===k?' sel':''}" data-k="${esc(k)}" data-pn="${esc(p.pn)}">`+
+    `<span class="it">${esc(p.i||'–')}</span><span class="pt">${esc(p.pt)}${has?'<span class="has3d" title="Peça modelada no 3D">● 3D</span>':''}</span>`+
+    `<span class="pn">${esc(p.pn)}</span><span class="en">${esc(p.en)}</span><span class="q">${p.q?'×'+esc(p.q):''}</span>`+
+    (p.npt?`<span class="n">${esc(p.npt)}</span>`:'')+
+    (showLoc?`<span class="c">📍 ${esc(COMPS[compOf(p)]?.n||'')} · ${esc(p.s)} ${esc(secName(p.s))}</span>`:'')+`</div>`;
 }
-function showComp(k){
-  st.sel=k; applyLook(); $('q').value=''; revealFor(k);
-  const c=COMPS[k]; $('iTitle').textContent=c.n; $('iSub').textContent=c.d;
-  const secs=c.s; $('chips').innerHTML='';
+function whereHTML(p){
+  const k=keyOf(p), s=DATA.secoes[p.s];
+  const w=PART_WHERE[k] || PART_WHERE[p.s+':'+String(p.i).replace(/[A-Z]$/,'')] || '';
+  return `<b>📍 Onde fica:</b> ${esc(w? w+' ' : '')}${esc(w? '' : s.onde)}<br><span style="color:var(--text3);font-size:11.5px">Conjunto: ${esc(COMPS[s.c].n)} · Seção ${esc(p.s)} – ${esc(s.pt)} · Item <b style="color:var(--text)">${esc(p.i||'–')}</b> no desenho</span>`;
+}
+function partCard(p){
+  const k=keyOf(p), has=!!KEYM[k], det=COMPS[compOf(p)]?.det;
+  return `<div class="card"><div class="t">${esc(p.pt)}</div><div class="e">${esc(p.en)}</div>`+
+   `<div class="kv"><div><span>PN </span><b>${esc(p.pn||'—')}</b></div><div><span>Qtd </span>${esc(p.q||'—')}</div><div><span>Item </span>${esc(p.i||'—')}</div></div>`+
+   (p.npt?`<div class="w" style="color:var(--text2)">${esc(p.npt)}</div>`:'')+
+   `<div class="w">${whereHTML(p)}</div>`+
+   (has?'':`<div class="w" style="color:var(--text3);font-size:11.5px">Esta peça não tem modelo 3D próprio; o conjunto inteiro fica destacado. Use o desenho do manual para achar o item ${esc(p.i)}.</div>`)+
+   `<div class="acts"><button class="chip hi" data-act="fig" data-s="${esc(p.s)}" data-i="${esc(p.i)}">📄 Ver no desenho</button>`+
+   (det?`<button class="chip${st.inside?' on':''}" data-act="inside">👁 Ver interno</button>`:'')+
+   (p.pn?`<button class="chip" data-act="copy" data-pn="${esc(p.pn)}">Copiar PN</button>`:'')+`</div></div>`;
+}
+function setHeader(title,sub,where,chips){ $('iTitle').textContent=title; $('iSub').textContent=sub||''; $('iWhere').innerHTML=where?`<div class="where">${where}</div>`:''; $('chips').innerHTML=chips||''; }
+function showComp(comp,{keepKey=false,focusIt=true}={}){
+  st.sel=comp; if(!keepKey) st.key=null; applyLook(); revealFor(comp);
+  const secs=Object.entries(DATA.secoes).filter(([s,v])=>v.c===comp);
+  const where=secs.map(([s,v])=>`<b>📍</b> ${esc(v.onde)}`).filter((v,i,a)=>a.indexOf(v)===i).join('<br>');
+  const det=COMPS[comp].det;
+  setHeader(COMPS[comp].n, COMPS[comp].d, where,
+    (det?`<button class="chip${st.inside?' on':''}" data-act="inside">👁 Ver interno</button>`:'')+
+    `<button class="chip${st.iso?' on':''}" data-act="iso">Isolar</button><button class="chip" data-act="explode">💥 Explodir conjunto</button><button class="chip" data-act="home">← Todos os conjuntos</button>`);
   let html='';
-  for (const s of secs){ const items=DB.filter(p=>p.section===s); if(!items.length) continue;
-    html+=`<div class="sec">${esc(s)} · ${esc(SEC_PT[s]||items[0].section_name)} · ${items.length} itens</div>`+items.map(p=>rowHTML(p,false)).join(''); }
-  $('list').innerHTML = html || '<div class="empty">Nenhuma peça catalogada neste conjunto.</div>';
+  if (st.key){ const p=P.find(x=>keyOf(x)===st.key); if(p) html+=partCard(p); }
+  for (const [s,v] of secs){ const items=P.filter(p=>p.s===s); if(!items.length) continue;
+    html+=`<div class="sec"><span>${esc(s)} · ${esc(v.pt)} · ${items.length} itens</span><button data-act="fig" data-s="${esc(s)}">📄 Desenho</button></div>`+items.map(p=>rowHTML(p,false)).join(''); }
+  $('list').innerHTML=html||'<div class="empty">Nenhuma peça catalogada neste conjunto.</div>';
+  if (!st.key) $('list').scrollTop=0;
+  if (focusIt) focus(st.key&&KEYM[st.key]?KEYM[st.key]:COMPM[comp], st.key?1:1);
   $('info').classList.remove('min');
 }
+function selectPart(k,{fromSearch=false}={}){
+  const p=P.find(x=>keyOf(x)===k); if(!p) return;
+  const comp=compOf(p); st.key=k; $('q').value='';
+  showComp(comp,{keepKey:true,focusIt:false});
+  focus(KEYM[k]||COMPM[comp]);
+  const el=$('list').querySelector(`.row[data-k="${CSS.escape(k)}"]`); if(el) el.scrollIntoView({block:'nearest'});
+  $('list').scrollTop=0;
+}
+function norm(s){ return s.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase(); }
 function search(q){
-  q=q.trim().toUpperCase(); if(!q){ st.sel?showComp(st.sel):intro(); return; }
-  const qn=q.replace(/[\s-]/g,'');
-  const res=DB.filter(p=>p.pn.toUpperCase().replace(/-/g,'').includes(qn) || p.desc.toUpperCase().includes(q) || (SEC_PT[p.section]||'').toUpperCase().includes(q));
-  const seen=new Set(); const uniq=res.filter(p=>{const key=p.pn+'|'+p.section; if(seen.has(key))return false; seen.add(key); return true;});
-  $('iTitle').textContent=uniq.length?`${uniq.length} resultado${uniq.length>1?'s':''}`:'Nada encontrado';
-  $('iSub').textContent=uniq.length?'Toque no item para ver onde fica na máquina.':'Confira o PN (os PNs Genie terminam em GT, ex.: 105544GT).';
-  $('chips').innerHTML=''; $('list').innerHTML=uniq.slice(0,150).map(p=>rowHTML(p,true)).join('');
-  // se um único componente, destaca automaticamente
-  const comps=[...new Set(uniq.map(p=>SEC2COMP[p.section]).filter(Boolean))];
-  if (comps.length===1 && /\d/.test(q)){ st.sel=comps[0]; applyLook(); revealFor(comps[0]); focusComp(comps[0]); }
+  const Q=norm(q.trim()); if(!Q){ st.sel?showComp(st.sel,{keepKey:true,focusIt:false}):intro(); return; }
+  const qn=Q.replace(/[\s-]/g,'');
+  const res=P.filter(p=>norm(p.pn).replace(/-/g,'').includes(qn) || norm(p.pt).includes(Q) || norm(p.en).includes(Q) || norm(secName(p.s)).includes(Q));
+  const seen=new Set(); const u=res.filter(p=>{const k=keyOf(p)+p.pn; if(seen.has(k))return false; seen.add(k); return true;});
+  setHeader(u.length?`${u.length} resultado${u.length>1?'s':''}`:'Nada encontrado', u.length?'Toque no item para ver onde fica na máquina.':'Confira o PN (os PNs Genie terminam em GT, ex.: 84422GT).');
+  $('list').innerHTML=u.slice(0,200).map(p=>rowHTML(p,true)).join('');
+  const comps=[...new Set(u.map(compOf))];
+  if (u.length===1) selectPart(keyOf(u[0]),{fromSearch:true});
+  else if (comps.length===1 && /\d/.test(Q)){ st.sel=comps[0]; st.key=null; applyLook(); revealFor(comps[0]); focus(COMPM[comps[0]]); }
   $('info').classList.remove('min');
 }
 function intro(){
-  st.sel=null; applyLook();
-  $('iTitle').textContent='Toque numa parte da máquina'; $('iSub').textContent=`${DB.length} itens · ${new Set(DB.map(p=>p.pn)).size} PNs do manual Genie. Ou escolha um conjunto:`;
-  $('chips').innerHTML=Object.entries(COMPS).map(([k,c])=>`<span class="chip" data-k="${k}">${esc(c.n)}</span>`).join('');
-  $('list').innerHTML='';
+  st.sel=null; st.key=null; applyLook();
+  const n=new Set(P.map(p=>p.pn).filter(Boolean)).size;
+  setHeader('Toque numa parte da máquina', `${P.length} itens · ${n} PNs do manual Genie 97384GT para o SN ${DATA.serie}. Ou escolha um conjunto:`, '',
+    Object.entries(COMPS).map(([k,c])=>`<span class="chip" data-comp="${k}">${esc(c.n)}</span>`).join(''));
+  $('list').innerHTML='<div class="empty">Dica: busque pelo PN ou pelo nome (ex.: <b>bobina</b>, <b>joystick</b>, <b>mangueira</b>). Peças com <span style="color:var(--green)">● 3D</span> têm modelo próprio e acendem sozinhas.</div>';
 }
-$('chips').addEventListener('click',e=>{ const k=e.target.dataset.k; if(k){ showComp(k); focusComp(k); } });
-$('list').addEventListener('click',e=>{ const r=e.target.closest('.row'); if(!r) return;
-  document.querySelectorAll('.row.sel').forEach(x=>x.classList.remove('sel')); r.classList.add('sel');
-  const k=r.dataset.comp; if(k&&parts[k]){ st.sel=k; applyLook(); revealFor(k); focusComp(k); if(matchMedia('(max-width:760px)').matches) $('info').classList.add('min'); } });
-let qt; $('q').addEventListener('input',e=>{ clearTimeout(qt); qt=setTimeout(()=>search(e.target.value),160); });
+/* ---------- desenho do manual ---------- */
+let figState={pages:[],idx:0,zoom:1};
+function openFig(s,item){
+  const sec=DATA.secoes[s]; if(!sec||!sec.fig.length) return;
+  figState={pages:sec.fig,idx:0,zoom:1};
+  $('figT').innerHTML=`${esc(s)} · ${esc(sec.pt)}${item?`<small>Procure o item nº ${esc(item)} no desenho</small>`:''}`;
+  $('figPages').innerHTML=sec.fig.length>1?sec.fig.map((p,i)=>`<button class="btn${i===0?' on':''}" style="flex:0 0 auto;width:36px" data-pg="${i}">${i+1}</button>`).join(''):'';
+  setFig(); $('fig').classList.add('open');
+}
+function setFig(){ $('figImg').src='manual/p'+figState.pages[figState.idx]+'.jpg'; $('figImg').style.width=(100*figState.zoom)+'%'; $('figImg').style.maxWidth=(900*figState.zoom)+'px';
+  document.querySelectorAll('#figPages .btn').forEach((b,i)=>b.classList.toggle('on',i===figState.idx)); }
+$('figPages').addEventListener('click',e=>{ const b=e.target.closest('[data-pg]'); if(!b) return; figState.idx=+b.dataset.pg; setFig(); });
+$('figZp').onclick=()=>{ figState.zoom=Math.min(4,figState.zoom*1.4); setFig(); };
+$('figZm').onclick=()=>{ figState.zoom=Math.max(1,figState.zoom/1.4); setFig(); };
+$('figX').onclick=()=>$('fig').classList.remove('open');
+addEventListener('keydown',e=>{ if(e.key==='Escape') $('fig').classList.remove('open'); });
+
+/* ---------- eventos ---------- */
+function onAct(el){
+  const a=el.dataset.act;
+  if (a==='fig') openFig(el.dataset.s, el.dataset.i);
+  else if (a==='inside'){ st.inside=!st.inside; $('bIn').classList.toggle('on',st.inside); if(st.inside && st.exp<.01){} update(); showComp(st.sel,{keepKey:true,focusIt:false}); }
+  else if (a==='iso'){ st.iso=!st.iso; $('bIso').classList.toggle('on',st.iso); applyLook(); showComp(st.sel,{keepKey:true,focusIt:false}); }
+  else if (a==='explode'){ const to=st.exp>.5?0:1; expAnim={from:st.exp,to,t:0}; }
+  else if (a==='home'){ intro(); resetView(); }
+  else if (a==='copy'){ try{ navigator.clipboard.writeText(el.dataset.pn); el.textContent='PN copiado ✓'; }catch(e){} }
+}
+$('ph').addEventListener('click',e=>{ const c=e.target.closest('[data-comp]'); if(c){ showComp(c.dataset.comp); return; } const a=e.target.closest('[data-act]'); if(a) onAct(a); });
+$('list').addEventListener('click',e=>{ const a=e.target.closest('[data-act]'); if(a){ onAct(a); return; }
+  const r=e.target.closest('.row'); if(!r) return; selectPart(r.dataset.k);
+  if (matchMedia('(max-width:760px)').matches) $('info').classList.remove('max'); });
+let qt; $('q').addEventListener('input',e=>{ clearTimeout(qt); qt=setTimeout(()=>search(e.target.value),180); });
 $('q').addEventListener('keydown',e=>{ if(e.key==='Enter'){ search(e.target.value); e.target.blur(); } });
-const bind=(id,out,fmt,key)=>$(id).addEventListener('input',e=>{ st[key]=e.target.value/100; if(out) $(out).textContent=fmt(st[key]); update(); });
-bind('lift',null,null,'lift'); $('lift').addEventListener('input',()=>{liftAnim=null;});
+let expAnim=null;
+const bind=(id,out,fmt,key)=>$(id).addEventListener('input',e=>{ st[key]=e.target.value/100; if(out) $(out).textContent=fmt(st[key]); if(key==='lift') liftAnim=null; if(key==='exp') expAnim=null; update(); });
+bind('lift',null,null,'lift');
 bind('shell','vShell',v=>Math.round(v*100)+'%','shell');
-bind('ext','vExt',v=>(v*DIM.extMax).toFixed(2).replace('.',',')+' m','ext');
+bind('ext','vExt',v=>(v*D.extMax).toFixed(2).replace('.',',')+' m','ext');
 bind('exp','vExp',v=>Math.round(v*100)+'%','exp');
+$('bIn').onclick=()=>onAct({dataset:{act:'inside'}});
 $('bIso').onclick=()=>{ st.iso=!st.iso; $('bIso').classList.toggle('on',st.iso); applyLook(); };
-$('bReset').onclick=()=>{ resetView(); };
+$('bReset').onclick=()=>resetView();
 $('ctlhead').onclick=()=>{ $('ctrl').classList.toggle('collapsed'); $('ctlarrow').textContent=$('ctrl').classList.contains('collapsed')?'▾':'▴'; };
-$('grab').onclick=()=>{ $('info').classList.toggle('min'); setTimeout(viewOffset,300); };
+$('grab').onclick=()=>{ const i=$('info'); if(i.classList.contains('min')){i.classList.remove('min');} else if(i.classList.contains('max')){i.classList.remove('max');i.classList.add('min');} else i.classList.add('max'); setTimeout(viewOffset,300); };
 new ResizeObserver(()=>viewOffset()).observe($('info'));
 
 // toque / clique na cena
 const ray=new THREE.Raycaster(), ptr=new THREE.Vector2(); let down=null;
-const pickables=()=>Object.values(parts).flatMap(p=>p.meshes).filter(m=>m.material.visible && m.material.opacity>.2);
-function pick(ev){ const r=renderer.domElement.getBoundingClientRect(); ptr.set(((ev.clientX-r.left)/r.width)*2-1,-((ev.clientY-r.top)/r.height)*2+1); ray.setFromCamera(ptr,camera); const h=ray.intersectObjects(pickables(),false)[0]; return h?h.object.userData.comp:null; }
+function pick(ev){ const r=renderer.domElement.getBoundingClientRect(); ptr.set(((ev.clientX-r.left)/r.width)*2-1,-((ev.clientY-r.top)/r.height)*2+1); ray.setFromCamera(ptr,camera);
+  const hits=ray.intersectObjects(MESHES.filter(m=>m.visible&&m.material.opacity>.1),false); return hits[0]?.object||null; }
 renderer.domElement.addEventListener('pointerdown',e=>{ down={x:e.clientX,y:e.clientY}; });
 renderer.domElement.addEventListener('pointerup',e=>{ if(!down) return; const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y); down=null; if(moved>6) return;
-  const k=pick(e); if(k){ showComp(k); focusComp(k); } else if(st.sel){ intro(); } });
+  const m=pick(e); if(!m){ if(st.sel){ intro(); } return; }
+  const u=m.userData;
+  // 1º toque no conjunto → mostra conjunto; toque numa peça do conjunto já selecionado → seleciona a peça
+  if (st.sel===u.comp && u.keys.length){ const k=u.keys.find(k=>P.some(p=>keyOf(p)===k)); if(k){ selectPart(k); return; } }
+  if (COMPS[u.comp].det || !u.keys.length) showComp(u.comp);
+  else { const k=u.keys.find(k=>P.some(p=>keyOf(p)===k)); if(k) selectPart(k); else showComp(u.comp); }
+});
 const tip=$('tip');
-renderer.domElement.addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse'||down){ tip.style.display='none'; return; } const k=pick(e);
-  if(k){ tip.textContent=COMPS[k].n; tip.style.display='block'; tip.style.left=(e.clientX+14)+'px'; tip.style.top=(e.clientY+10)+'px'; renderer.domElement.style.cursor='pointer'; }
+renderer.domElement.addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse'||down){ tip.style.display='none'; return; } const m=pick(e);
+  if(m){ tip.textContent=(m.userData.label||COMPS[m.userData.comp].n)+(m.userData.label?' · '+COMPS[m.userData.comp].n:''); tip.style.display='block'; tip.style.left=(e.clientX+14)+'px'; tip.style.top=(e.clientY+10)+'px'; renderer.domElement.style.cursor='pointer'; }
   else { tip.style.display='none'; renderer.domElement.style.cursor=''; } });
-
 addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; renderer.setSize(innerWidth,innerHeight); viewOffset(); });
 
 let last=performance.now();
 renderer.setAnimationLoop(now=>{
   const dt=Math.min((now-last)/1000,.05); last=now;
-  if (liftAnim){ liftAnim.t=Math.min(liftAnim.t+dt/0.9,1); const e=1-Math.pow(1-liftAnim.t,3); st.lift=liftAnim.from+(liftAnim.to-liftAnim.from)*e;
-    $('lift').value=Math.round(st.lift*100); update(); if(st.sel&&liftAnim.t>=1){ liftAnim=null; focusComp(st.sel); } else if(liftAnim.t>=1) liftAnim=null; }
-  if (fly){ fly.t=Math.min(fly.t+dt/0.8,1); const e=1-Math.pow(1-fly.t,3);
-    camera.position.lerpVectors(fly.fromP,fly.toP,e); controls.target.lerpVectors(fly.fromT,fly.toT,e); if(fly.t>=1) fly=null; }
+  if (liftAnim){ liftAnim.t=Math.min(liftAnim.t+dt/0.9,1); const e=1-Math.pow(1-liftAnim.t,3); st.lift=liftAnim.from+(liftAnim.to-liftAnim.from)*e; $('lift').value=Math.round(st.lift*100); update();
+    if (liftAnim.t>=1){ liftAnim=null; if(st.sel) focus(st.key&&KEYM[st.key]?KEYM[st.key]:COMPM[st.sel]); } }
+  if (expAnim){ expAnim.t=Math.min(expAnim.t+dt/0.7,1); const e=1-Math.pow(1-expAnim.t,3); st.exp=expAnim.from+(expAnim.to-expAnim.from)*e; $('exp').value=Math.round(st.exp*100); $('vExp').textContent=Math.round(st.exp*100)+'%'; update();
+    if (expAnim.t>=1){ expAnim=null; if(st.sel) focus(COMPM[st.sel],st.exp>.5?1.15:1); } }
+  if (fly){ fly.t=Math.min(fly.t+dt/0.8,1); const e=1-Math.pow(1-fly.t,3); camera.position.lerpVectors(fly.fromP,fly.toP,e); controls.target.lerpVectors(fly.fromT,fly.toT,e); if(fly.t>=1) fly=null; }
   controls.update(); renderer.render(scene,camera);
 });
 
 update();
-try{
-  const r=await fetch('gs3246-parts.json'); const j=await r.json(); DB=j.parts;
-}catch(e){ $('iSub').textContent='Não foi possível carregar o catálogo de peças.'; }
+try{ const r=await fetch('gs3246-parts.json'); DATA=await r.json(); P=DATA.pecas; $('brandSN').textContent='SN '+DATA.serie+' · PEÇAS 3D'; $('srcNote').textContent='Modelo esquemático baseado no '+DATA.manual+'. As posições são aproximadas e serão refinadas com fotos da máquina.'; }
+catch(e){ DATA={secoes:{},pecas:[],serie:''}; $('iSub').textContent='Não foi possível carregar o catálogo de peças.'; }
 $('loading').remove();
-const pq=new URLSearchParams(location.search).get('pn');
-if (pq){ $('q').value=pq; search(pq); } else intro();
-if (matchMedia('(max-width:760px)').matches){ camera.position.set(5.5,3.6,6.8); }
+if (matchMedia('(max-width:760px)').matches) camera.position.set(5.4,3.5,6.6);
 viewOffset();
+const qs=new URLSearchParams(location.search), pq=qs.get('pn'), cq=qs.get('c');
+if (pq){ $('q').value=pq; search(pq); } else if (cq && COMPS[cq]) showComp(cq); else intro();
 </script>
 </body>
 </html>
