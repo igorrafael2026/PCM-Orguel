@@ -1,0 +1,312 @@
+{
+ "28174": {
+  "nome": "Etiqueta - Alimentação para a plataforma, 230 V",
+  "tipo": "info",
+  "w": 0.09,
+  "h": 0.08,
+  "px": [
+   378,
+   336
+  ]
+ },
+ "40434": {
+  "nome": "Etiqueta - Ponto de amarração (talabarte)",
+  "tipo": "info",
+  "w": 0.08,
+  "h": 0.055,
+  "px": [
+   336,
+   231
+  ]
+ },
+ "43618": {
+  "nome": "Etiqueta - Setas de direção",
+  "tipo": "arrows",
+  "w": 0.11,
+  "h": 0.055,
+  "px": [
+   462,
+   231
+  ]
+ },
+ "43658": {
+  "nome": "Etiqueta - Alimentação para carregador, 230 V",
+  "tipo": "info",
+  "w": 0.07,
+  "h": 0.08,
+  "px": [
+   294,
+   336
+  ]
+ },
+ "44981": {
+  "nome": "Etiqueta - Ar comprimido para a plataforma, 7,58 bar",
+  "tipo": "info",
+  "w": 0.09,
+  "h": 0.08,
+  "px": [
+   378,
+   336
+  ]
+ },
+ "52475": {
+  "nome": "Etiqueta - Ponto de amarração para transporte",
+  "tipo": "info",
+  "w": 0.06,
+  "h": 0.06,
+  "px": [
+   252,
+   252
+  ]
+ },
+ "62058": {
+  "nome": "Decorativa - Genie GS-3246",
+  "tipo": "cosmetic",
+  "w": 0.95,
+  "h": 0.13,
+  "px": [
+   3990,
+   546
+  ]
+ },
+ "72086": {
+  "nome": "Etiqueta - Olhal de elevação",
+  "tipo": "hook",
+  "w": 0.06,
+  "h": 0.07,
+  "px": [
+   252,
+   294
+  ]
+ },
+ "72143": {
+  "nome": "Etiqueta - Parada de emergência",
+  "tipo": "estop",
+  "w": 0.065,
+  "h": 0.065,
+  "px": [
+   273,
+   273
+  ]
+ },
+ "82473": {
+  "nome": "Perigo - Acesso ao compartimento",
+  "tipo": "perigo",
+  "w": 0.08,
+  "h": 0.085,
+  "px": [
+   336,
+   357
+  ]
+ },
+ "82474": {
+  "nome": "Perigo - Calço de segurança",
+  "tipo": "perigo",
+  "w": 0.08,
+  "h": 0.09,
+  "px": [
+   336,
+   378
+  ]
+ },
+ "82476": {
+  "nome": "Perigo - Risco de choques elétricos",
+  "tipo": "perigo",
+  "w": 0.12,
+  "h": 0.09,
+  "px": [
+   504,
+   378
+  ]
+ },
+ "82481": {
+  "nome": "Perigo - Segurança da bateria/carregador",
+  "tipo": "perigo",
+  "w": 0.15,
+  "h": 0.08,
+  "px": [
+   630,
+   336
+  ]
+ },
+ "82482": {
+  "nome": "Etiqueta - Descida de emergência",
+  "tipo": "info",
+  "w": 0.06,
+  "h": 0.08,
+  "px": [
+   252,
+   336
+  ]
+ },
+ "82487": {
+  "nome": "Etiqueta - Leia o manual",
+  "tipo": "manual",
+  "w": 0.06,
+  "h": 0.065,
+  "px": [
+   252,
+   273
+  ]
+ },
+ "82495": {
+  "nome": "Perigo - Segurança de comando de freio e instruções de operação",
+  "tipo": "perigo",
+  "w": 0.12,
+  "h": 0.08,
+  "px": [
+   504,
+   336
+  ]
+ },
+ "82502": {
+  "nome": "Etiqueta - LED do resultado do diagnóstico",
+  "tipo": "led",
+  "w": 0.08,
+  "h": 0.06,
+  "px": [
+   336,
+   252
+  ]
+ },
+ "82560": {
+  "nome": "Perigo - Risco de penetração na pele",
+  "tipo": "perigo",
+  "w": 0.12,
+  "h": 0.085,
+  "px": [
+   504,
+   357
+  ]
+ },
+ "82562": {
+  "nome": "Perigo - Risco de esmagamento",
+  "tipo": "perigo",
+  "w": 0.13,
+  "h": 0.085,
+  "px": [
+   546,
+   357
+  ]
+ },
+ "82567": {
+  "nome": "Painel de controle de solo",
+  "tipo": "gpanel",
+  "w": 0.16,
+  "h": 0.2,
+  "px": [
+   672,
+   840
+  ]
+ },
+ "82705": {
+  "nome": "Etiqueta - Carga na roda, GS-3246",
+  "tipo": "info",
+  "w": 0.06,
+  "h": 0.07,
+  "px": [
+   252,
+   294
+  ]
+ },
+ "82733": {
+  "nome": "Perigo - Capacidade máxima, 318 kg, GS-3246",
+  "tipo": "perigo",
+  "w": 0.075,
+  "h": 0.1,
+  "px": [
+   315,
+   420
+  ]
+ },
+ "82736": {
+  "nome": "Perigo - Força lateral, 467 N, GS-3246",
+  "tipo": "perigo",
+  "w": 0.065,
+  "h": 0.09,
+  "px": [
+   273,
+   378
+  ]
+ },
+ "97719": {
+  "nome": "Etiqueta - Braço de segurança",
+  "tipo": "info",
+  "w": 0.07,
+  "h": 0.07,
+  "px": [
+   294,
+   294
+  ]
+ },
+ "97772": {
+  "nome": "Painel de controle da plataforma",
+  "tipo": "ppanel",
+  "w": 0.13,
+  "h": 0.08,
+  "px": [
+   546,
+   336
+  ]
+ },
+ "114334": {
+  "nome": "Perigo - Risco de choques elétricos, plugue",
+  "tipo": "perigo",
+  "w": 0.1,
+  "h": 0.08,
+  "px": [
+   420,
+   336
+  ]
+ },
+ "114337": {
+  "nome": "Perigo - Risco de tombamento, chave limitadora",
+  "tipo": "perigo",
+  "w": 0.06,
+  "h": 0.095,
+  "px": [
+   252,
+   399
+  ]
+ },
+ "114338": {
+  "nome": "Perigo - Risco de tombamento, alarme de inclinação",
+  "tipo": "perigo",
+  "w": 0.06,
+  "h": 0.095,
+  "px": [
+   252,
+   399
+  ]
+ },
+ "114361": {
+  "nome": "Etiqueta - Diagrama de transporte",
+  "tipo": "info",
+  "w": 0.12,
+  "h": 0.06,
+  "px": [
+   504,
+   252
+  ]
+ },
+ "114370": {
+  "nome": "Perigo - Risco de tombamento, baterias",
+  "tipo": "perigo",
+  "w": 0.11,
+  "h": 0.1,
+  "px": [
+   462,
+   420
+  ]
+ },
+ "114372": {
+  "nome": "Perigo - Risco de tombamento, bandejas abertas",
+  "tipo": "perigo",
+  "w": 0.11,
+  "h": 0.09,
+  "px": [
+   462,
+   378
+  ]
+ }
+}

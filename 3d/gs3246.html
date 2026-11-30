@@ -679,7 +679,6 @@ BOX.position.set(-D.deckL/2+.42, D.deckT+D.railH-.13, D.deckW/2-.17);
   mk(c,rbox(.34,.012,.21,.006),'plastic',0,.006,0,{...P,k:'406.1:3',shell:true,label:'Aba da carcaça',ex:[0,.28,0]});
   for (const [x,z] of [[-.15,-.09],[.15,-.09],[-.15,.09],[.15,.09]]) bolt(c,BOX,x,.014,z,{k:'406.1:3'});
   // adesivo do painel (item 12) no topo
-  mk(c,rbox(.13,.002,.08,.001),'yellow',.07,.151,-.0,{...P,k:['406.1:12','403.5:1'],shell:true,m:0,label:'Adesivo do painel',ex:[0,.3,0]});
   // furos dos botões no topo + placa de circuito (item 5) com atuadores transparentes
   for (let i=0;i<4;i++) mk(c,cyl(.009,.004,16),'black',.035+i*.025,.154,-.0,{...P,k:'406.1:3',shell:true,noShadow:true});
   mk(c,rbox(.14,.004,.09,.002),'pcb',.07,.105,-.0,{...P,k:'406.1:5',label:'Placa de circuito Gen 5',ex:[0,.14,0]});
@@ -720,11 +719,63 @@ BOX.position.set(-D.deckL/2+.42, D.deckT+D.railH-.13, D.deckW/2-.17);
   mk(c,lathe([[0,0],[.012,0],[.04,.05],[.04,.055],[0,.055]],24),'black',.85,.2,0,{k:'601.2:1',rot:[0,0,-Math.PI/2],label:'Buzina 24 V'});
   mk(c,cyl(.03,.04,24),'black',-.85,.25,0,{k:'601.2:5',label:'Alarme tom contínuo'});
 }
-/* ---------- ADESIVOS (120.1 / 119.1) ---------- */
-{ const c='decals';
-  for (const [x,y,z,w,h,fin,lb] of [[-.3,.3,-.597,.18,.1,'white','Adesivos laterais (bandeja de baterias)'],[.2,.32,-.597,.12,.06,'yellow','Adesivo de perigo'],[-.3,.3,.597,.18,.1,'white','Adesivos laterais (bandeja de módulos)'],[.2,.33,.597,.12,.06,'yellow','Adesivo de perigo'],[.0,.35,-.391,.4,.06,'white','Adesivo cosmético GS-3246']]){
-    mk(c,box(w,h,.003),fin,x,y,z,{k:['120.1:A','119.1:A'],m:0,r:.7,label:lb,noShadow:true});
+/* ---------- ADESIVOS (120.1 – jogo com símbolos) — PNG em decals/, posições do desenho 120.1 ---------- */
+// [PN, pai, x,y,z, face, escala, opções]  face: +z | -z | +x | -x | up
+const DECAL_POS = [
+  // lado do controle de solo (+Z) – tampa da bandeja de módulos
+  ['82487','module',.38,.30,.5975,'+z',1,{shell:1,ex:[0,0,.4]}], ['82476','module',.21,.30,.5975,'+z',1,{shell:1,ex:[0,0,.4]}],
+  ['82474','module',.04,.30,.5975,'+z',1,{shell:1,ex:[0,0,.4]}], ['82473','module',-.13,.30,.5975,'+z',1,{shell:1,ex:[0,0,.4]}],
+  ['82502','module',-.33,.30,.5975,'+z',1,{shell:1,ex:[0,0,.4]}],
+  ['114372','module',.38,.175,.5975,'+z',1,{shell:1,ex:[0,0,.4]}], ['82560','module',.2,.175,.5975,'+z',1,{shell:1,ex:[0,0,.4]}],
+  ['82482','module',.02,.175,.5975,'+z',1,{shell:1,ex:[0,0,.4]}],
+  // lado das baterias (−Z) – tampa da bandeja de baterias
+  ['82481','batt',.36,.30,-.5975,'-z',1,{shell:1,ex:[0,0,-.4]}], ['114370','batt',.17,.30,-.5975,'-z',1,{shell:1,ex:[0,0,-.4]}],
+  ['114372','batt',-.01,.30,-.5975,'-z',1,{shell:1,ex:[0,0,-.4]}], ['114337','batt',-.15,.30,-.5975,'-z',1,{shell:1,ex:[0,0,-.4]}],
+  ['82476','batt',.36,.175,-.5975,'-z',1,{shell:1,ex:[0,0,-.4]}], ['82474','batt',.18,.175,-.5975,'-z',1,{shell:1,ex:[0,0,-.4]}],
+  ['114361','batt',-.05,.175,-.5975,'-z',.9,{shell:1,ex:[0,0,-.4]}],
+  // pontas do chassi: amarração p/ transporte, olhal de elevação, carga na roda
+  ...[[1,1],[1,-1],[-1,1],[-1,-1]].flatMap(([sx,sz])=>[
+    ['52475','chassis',sx*1.0,.405,sz*.5615,sz>0?'+z':'-z',.9,{}], ['72086','chassis',sx*.93,.33,sz*.5615,sz>0?'+z':'-z',.75,{}],
+    ['82705','chassis',sx*.74,.41,sz*.391,sz>0?'+z':'-z',.7,{}]]),
+  // testa dianteira (+X) e traseira (−X)
+  ['43618','chassis',1.1315,.41,0,'+x',1,{}], ['114361','chassis',1.1315,.36,.32,'+x',.9,{}], ['82495','chassis',1.1315,.36,-.33,'+x',.85,{}],
+  ['43658','chassis',-1.1315,.37,.4,'-x',.75,{}], ['114334','chassis',-1.1315,.37,-.4,'-x',.8,{}],
+  // painel de controle de solo (overlay) + disco amarelo da emergência
+  ['82567','gctrl',-.655,.30,.5803,'+z',1,{ex:[0,0,.15]}], ['72143','gctrl',-.61,.37,.5806,'+z',1,{ex:[0,0,.2]}],
+  // tesoura: risco de esmagamento nos braços externos nº 2 e nº 4 (os dois lados) + braço de segurança
+  ['82562','arm1',.5,0,.5315,'+z',.95,{}], ['82562','arm1',.5,0,-.5315,'-z',.95,{}], ['82562','arm3',.5,0,.5315,'+z',.95,{}], ['82562','arm3',.5,0,-.5315,'-z',.95,{}],
+  ['97719','arm1',-.55,0,.5315,'+z',1,{}],
+  // plataforma: rodapés (lado da caixa de controle +Z e lado oposto −Z)
+  ['82733','deck',-.86,D.deckT+.05,.548,'+z',.82,{}], ['82736','deck',-.76,D.deckT+.05,.548,'+z',.9,{}], ['82487','deck',-.66,D.deckT+.05,.548,'+z',1.2,{}],
+  ['114338','deck',-.57,D.deckT+.05,.548,'+z',.85,{}], ['40434','deck',-.2,D.deckT+.05,.548,'+z',1,{}], ['40434','deck',.25,D.deckT+.05,.548,'+z',1,{}],
+  ['28174','deck',-.63,D.deckT+.05,-.548,'-z',.9,{}], ['44981','deck',-.48,D.deckT+.05,-.548,'-z',.9,{}],
+  ['40434','deck',-.2,D.deckT+.05,-.548,'-z',1,{}], ['40434','deck',.25,D.deckT+.05,-.548,'-z',1,{}], ['40434','deck',-.95,D.deckT+.05,-.548,'-z',1,{}],
+  // decorativa Genie GS-3246 nas longarinas da plataforma (2)
+  ['62058','deck',.15,.068,.5705,'+z',1,{}], ['62058','deck',.15,.068,-.5705,'-z',1,{}],
+  // caixa de controle: painel do topo + setas de direção
+  ['97772','box',.07,.1515,0,'up',1,{shell:1,ex:[0,.3,0],k:'406.1:12'}], ['43618','box',-.115,.15,.06,'up',.45,{shell:1,ex:[0,.3,0]}],
+];
+let DECAL_META={};
+function buildDecals(meta, pn2item){
+  DECAL_META=meta; const tl=new THREE.TextureLoader(), aniso=renderer.capabilities.getMaxAnisotropy();
+  const outer=l=>SC.groups.find(g=>g.l===l&&g.sign===1).g;
+  const PAR={module:G.module,batt:G.batt,chassis:G.decals,gctrl:G.gctrl,deck:G.deck,box:BOX,arm1:outer(1),arm3:outer(3)};
+  const ROT={'+z':[0,0,0],'-z':[0,Math.PI,0],'+x':[0,Math.PI/2,0],'-x':[0,-Math.PI/2,0],'up':[-Math.PI/2,0,0]};
+  const tex={};
+  for (const [pn,par,x,y,z,face,sc,o] of DECAL_POS){
+    const m=meta[pn]; if(!m) continue;
+    if(!tex[pn]){ const t=tl.load('decals/'+pn+'.png'); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=aniso; tex[pn]=t; }
+    const k=['120.1:'+(pn2item[pn]||'?')].concat(o.k?[o.k]:[]);
+    const me=mk('decals',new THREE.PlaneGeometry(m.w*sc,m.h*sc),0xffffff,x,y,z,{parent:PAR[par],k,rot:ROT[face],m:0,r:.5,label:m.nome+' ('+pn+')',shell:!!o.shell,ex:o.ex,noShadow:true});
+    me.material.map=tex[pn]; me.material.alphaTest=.05; me.material.polygonOffset=true; me.material.polygonOffsetFactor=-2; me.material.needsUpdate=true;
+    if (me.userData.ex) me.userData.base=me.position.clone();
+    const W={module:'na tampa da bandeja de módulos (lado do controle de solo)',batt:'na tampa da bandeja de baterias',gctrl:'no painel de controle de solo',deck:'no rodapé/longarina da plataforma',box:'no topo da caixa de controle da plataforma',arm1:'no braço externo nº 2 da tesoura',arm3:'no braço externo nº 4 da tesoura'};
+    let w=W[par]; if(par==='chassis') w=face==='+x'?'na testa dianteira do chassi':face==='-x'?'na testa traseira do chassi (lado da escada)':(Math.abs(x)>.8?'na ponta do chassi, '+(x>0?'dianteira':'traseira'):'na lateral do chassi, acima da roda');
+    const side=(par==='deck'||par==='chassis'||par.startsWith('arm'))&&face.endsWith('z')?(face==='+z'?' – lado do controle de solo':' – lado das baterias'):'';
+    const kk='120.1:'+(pn2item[pn]||'?'); const txt=(w+side);
+    PART_WHERE[kk]=PART_WHERE[kk]&&!PART_WHERE[kk].includes(txt)?PART_WHERE[kk].replace(/\.$/,'')+'; '+txt+'.':(PART_WHERE[kk]||'Adesivo '+txt+'.');
   }
+  lastLift=-1; update();
 }
 
 /* ---------- VISTA EXPLODIDA (por conjunto) ---------- */
@@ -791,7 +842,7 @@ function applyLook(){
     }
     mat.opacity=op; mat.depthWrite=op>.6; me.visible=op>.015;
     const hl = st.sel && (isKey || (inSel && !hasKey));
-    mat.emissive.copy(hl?(isKey?KEYC:HI):BLACK); mat.emissiveIntensity=hl?(isKey?.85:.4):0;
+    mat.emissive.copy(hl?(isKey?KEYC:HI):BLACK); mat.emissiveIntensity=hl?(u.comp==='decals'?(isKey?0:.06):(isKey?.85:.4)):0;
   }
 }
 
@@ -801,7 +852,9 @@ function focus(meshes, extra=1){
   const b=new THREE.Box3(); for (const m of meshes){ if(m.visible===false || (meshes.length>1 && m.userData.noFocus)) continue; m.updateWorldMatrix(true,false); b.expandByObject(m); }
   if (b.isEmpty()) return;
   const c=b.getCenter(V()), r=Math.max(b.getSize(V()).length(),.12);
-  const dir=V().subVectors(camera.position,controls.target).normalize(); if (dir.y<.2) dir.y=.4; dir.normalize();
+  let dir=V().subVectors(camera.position,controls.target).normalize(); if (dir.y<.2) dir.y=.4; dir.normalize();
+  const flat=meshes.find(m=>m.userData.comp==='decals'&&m.visible!==false);
+  if (flat){ const q=new THREE.Quaternion(); flat.getWorldQuaternion(q); dir=V(0,0,1).applyQuaternion(q); dir.y+=.25; dir.normalize(); }
   const mob=matchMedia('(max-width:760px)').matches;
   const dist=(r*1.3+.3)*extra*(mob?1.9:1);
   fly={t:0,fromP:camera.position.clone(),fromT:controls.target.clone(),toT:c,toP:c.clone().addScaledVector(dir,dist)};
@@ -827,7 +880,7 @@ const secName=s=>DATA.secoes[s]?.pt||s;
 function rowHTML(p,showLoc){
   const k=keyOf(p), has=!!KEYM[k];
   return `<div class="row${p.sub?' sub':''}${st.key===k?' sel':''}" data-k="${esc(k)}" data-pn="${esc(p.pn)}">`+
-    `<span class="it">${esc(p.i||'–')}</span><span class="pt">${esc(p.pt)}${has?'<span class="has3d" title="Peça modelada no 3D">● 3D</span>':''}</span>`+
+    `<span class="it">${esc(p.i||'–')}</span><span class="pt">${p.img?`<img src="${esc(p.img)}" alt="" style="height:22px;vertical-align:middle;margin-right:6px;border-radius:3px">`:''}${esc(p.pt)}${has?'<span class="has3d" title="Peça modelada no 3D">● 3D</span>':''}</span>`+
     `<span class="pn">${esc(p.pn)}</span><span class="en">${esc(p.en)}</span><span class="q">${p.q?'×'+esc(p.q):''}</span>`+
     (p.npt?`<span class="n">${esc(p.npt)}</span>`:'')+
     (showLoc?`<span class="c">📍 ${esc(COMPS[compOf(p)]?.n||'')} · ${esc(p.s)} ${esc(secName(p.s))}</span>`:'')+`</div>`;
@@ -840,6 +893,7 @@ function whereHTML(p){
 function partCard(p){
   const k=keyOf(p), has=!!KEYM[k], det=COMPS[compOf(p)]?.det;
   return `<div class="card"><div class="t">${esc(p.pt)}</div><div class="e">${esc(p.en)}</div>`+
+   (p.img?`<img src="${esc(p.img)}" alt="Adesivo ${esc(p.pn)}" style="display:block;max-width:100%;max-height:200px;margin:10px 0 4px;border-radius:6px;background:#5a6e8c;padding:6px">`:'')+
    `<div class="kv"><div><span>PN </span><b>${esc(p.pn||'—')}</b></div><div><span>Qtd </span>${esc(p.q||'—')}</div><div><span>Item </span>${esc(p.i||'—')}</div></div>`+
    (p.npt?`<div class="w" style="color:var(--text2)">${esc(p.npt)}</div>`:'')+
    `<div class="w">${whereHTML(p)}</div>`+
@@ -851,7 +905,7 @@ function partCard(p){
 function setHeader(title,sub,where,chips){ $('iTitle').textContent=title; $('iSub').textContent=sub||''; $('iWhere').innerHTML=where?`<div class="where">${where}</div>`:''; $('chips').innerHTML=chips||''; }
 function showComp(comp,{keepKey=false,focusIt=true}={}){
   st.sel=comp; if(!keepKey) st.key=null; applyLook(); revealFor(comp);
-  const secs=Object.entries(DATA.secoes).filter(([s,v])=>v.c===comp);
+  const secs=Object.entries(DATA.secoes).filter(([s,v])=>v.c===comp).sort((a,b)=>(a[0]==='119.1')-(b[0]==='119.1'));
   const where=secs.map(([s,v])=>`<b>📍</b> ${esc(v.onde)}`).filter((v,i,a)=>a.indexOf(v)===i).join('<br>');
   const det=COMPS[comp].det;
   setHeader(COMPS[comp].n, COMPS[comp].d, where,
@@ -883,7 +937,9 @@ function search(q){
   setHeader(u.length?`${u.length} resultado${u.length>1?'s':''}`:'Nada encontrado', u.length?'Toque no item para ver onde fica na máquina.':'Confira o PN (os PNs Genie terminam em GT, ex.: 84422GT).');
   $('list').innerHTML=u.slice(0,200).map(p=>rowHTML(p,true)).join('');
   const comps=[...new Set(u.map(compOf))];
+  const with3d=u.filter(p=>KEYM[keyOf(p)]);
   if (u.length===1) selectPart(keyOf(u[0]),{fromSearch:true});
+  else if (with3d.length===1 && /\d{4,}/.test(Q)) selectPart(keyOf(with3d[0]),{fromSearch:true});
   else if (comps.length===1 && /\d/.test(Q)){ st.sel=comps[0]; st.key=null; applyLook(); revealFor(comps[0]); focus(COMPM[comps[0]]); }
   $('info').classList.remove('min');
 }
@@ -961,7 +1017,7 @@ addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; renderer.s
 
 let last=performance.now();
 renderer.setAnimationLoop(now=>{
-  const dt=Math.min((now-last)/1000,.05); last=now;
+  const dt=Math.min((now-last)/1000,.3); last=now;
   if (liftAnim){ liftAnim.t=Math.min(liftAnim.t+dt/0.9,1); const e=1-Math.pow(1-liftAnim.t,3); st.lift=liftAnim.from+(liftAnim.to-liftAnim.from)*e; $('lift').value=Math.round(st.lift*100); update();
     if (liftAnim.t>=1){ liftAnim=null; if(st.sel) focus(st.key&&KEYM[st.key]?KEYM[st.key]:COMPM[st.sel]); } }
   if (expAnim){ expAnim.t=Math.min(expAnim.t+dt/0.7,1); const e=1-Math.pow(1-expAnim.t,3); st.exp=expAnim.from+(expAnim.to-expAnim.from)*e; $('exp').value=Math.round(st.exp*100); $('vExp').textContent=Math.round(st.exp*100)+'%'; update();
@@ -971,7 +1027,10 @@ renderer.setAnimationLoop(now=>{
 });
 
 update();
-try{ const r=await fetch('gs3246-parts.json'); DATA=await r.json(); P=DATA.pecas; $('brandSN').textContent='SN '+DATA.serie+' · PEÇAS 3D'; $('srcNote').textContent='Modelo esquemático baseado no '+DATA.manual+'. As posições são aproximadas e serão refinadas com fotos da máquina.'; }
+try{ const r=await fetch('gs3246-parts.json'); DATA=await r.json(); P=DATA.pecas;
+  try{ const dm=await (await fetch('decals/adesivos.json')).json(); const p2i={};
+    for (const p of P) if (p.s==='120.1'){ const pn=p.pn.replace(/GT$/,''); p2i[pn]=p.i; if(dm[pn]){ p.pt=dm[pn].nome; p.img='decals/'+pn+'.png'; } }
+    buildDecals(dm,p2i); }catch(e){ console.warn('adesivos',e); } $('brandSN').textContent='SN '+DATA.serie+' · PEÇAS 3D'; $('srcNote').textContent='Modelo esquemático baseado no '+DATA.manual+'. As posições são aproximadas e serão refinadas com fotos da máquina.'; }
 catch(e){ DATA={secoes:{},pecas:[],serie:''}; $('iSub').textContent='Não foi possível carregar o catálogo de peças.'; }
 $('loading').remove();
 if (matchMedia('(max-width:760px)').matches) camera.position.set(5.4,3.5,6.6);
