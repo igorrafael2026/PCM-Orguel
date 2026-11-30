@@ -1,4 +1,57 @@
 {
+<<<<<<< HEAD
+ "ORG-LOGO": {
+  "nome": "Adesivo Orguel – logotipo",
+  "tipo": "orglogo",
+  "w": 0.62,
+  "h": 0.11,
+  "px": [
+   2604,
+   462
+  ]
+ },
+ "ORG-ASSIST": {
+  "nome": "Adesivo Orguel – assistência técnica 0800 200 0001 (NP 024.0012.003)",
+  "tipo": "orgassist",
+  "w": 0.42,
+  "h": 0.11,
+  "px": [
+   1764,
+   462
+  ]
+ },
+ "ORG-PATR": {
+  "nome": "Etiqueta Orguel – patrimônio 024.0012.003",
+  "tipo": "orgpatr",
+  "w": 0.075,
+  "h": 0.03,
+  "px": [
+   315,
+   126
+  ]
+ },
+ "REFLET": {
+  "nome": "Faixa refletiva vermelho/branco",
+  "tipo": "reflet",
+  "w": 0.3,
+  "h": 0.05,
+  "px": [
+   1260,
+   210
+  ]
+ },
+ "82497": {
+  "nome": "Perigo - Força manual 400 N / 200 N",
+  "tipo": "force",
+  "w": 0.11,
+  "h": 0.11,
+  "px": [
+   462,
+   462
+  ]
+ },
+=======
+>>>>>>> origin/main
  "28174": {
   "nome": "Etiqueta - Alimentação para a plataforma, 230 V",
   "tipo": "info",
@@ -112,20 +165,35 @@
  "82476": {
   "nome": "Perigo - Risco de choques elétricos",
   "tipo": "perigo",
+<<<<<<< HEAD
+  "w": 0.2,
+  "h": 0.085,
+  "px": [
+   840,
+   357
+=======
   "w": 0.12,
   "h": 0.09,
   "px": [
    504,
    378
+>>>>>>> origin/main
   ]
  },
  "82481": {
   "nome": "Perigo - Segurança da bateria/carregador",
   "tipo": "perigo",
+<<<<<<< HEAD
+  "w": 0.16,
+  "h": 0.08,
+  "px": [
+   672,
+=======
   "w": 0.15,
   "h": 0.08,
   "px": [
    630,
+>>>>>>> origin/main
    336
   ]
  },
@@ -142,10 +210,17 @@
  "82487": {
   "nome": "Etiqueta - Leia o manual",
   "tipo": "manual",
+<<<<<<< HEAD
+  "w": 0.12,
+  "h": 0.065,
+  "px": [
+   504,
+=======
   "w": 0.06,
   "h": 0.065,
   "px": [
    252,
+>>>>>>> origin/main
    273
   ]
  },
@@ -242,11 +317,19 @@
  "97772": {
   "nome": "Painel de controle da plataforma",
   "tipo": "ppanel",
+<<<<<<< HEAD
+  "w": 0.15,
+  "h": 0.12,
+  "px": [
+   630,
+   504
+=======
   "w": 0.13,
   "h": 0.08,
   "px": [
    546,
    336
+>>>>>>> origin/main
   ]
  },
  "114334": {
