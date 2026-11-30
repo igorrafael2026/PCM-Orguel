@@ -1,4 +1,5 @@
 {
+<<<<<<< HEAD
  "ORG-LOGO": {
   "nome": "Adesivo Orguel – logotipo",
   "tipo": "orglogo",
@@ -49,6 +50,8 @@
    462
   ]
  },
+=======
+>>>>>>> origin/main
  "28174": {
   "nome": "Etiqueta - Alimentação para a plataforma, 230 V",
   "tipo": "info",
@@ -162,20 +165,35 @@
  "82476": {
   "nome": "Perigo - Risco de choques elétricos",
   "tipo": "perigo",
+<<<<<<< HEAD
   "w": 0.2,
   "h": 0.085,
   "px": [
    840,
    357
+=======
+  "w": 0.12,
+  "h": 0.09,
+  "px": [
+   504,
+   378
+>>>>>>> origin/main
   ]
  },
  "82481": {
   "nome": "Perigo - Segurança da bateria/carregador",
   "tipo": "perigo",
+<<<<<<< HEAD
   "w": 0.16,
   "h": 0.08,
   "px": [
    672,
+=======
+  "w": 0.15,
+  "h": 0.08,
+  "px": [
+   630,
+>>>>>>> origin/main
    336
   ]
  },
@@ -192,10 +210,17 @@
  "82487": {
   "nome": "Etiqueta - Leia o manual",
   "tipo": "manual",
+<<<<<<< HEAD
   "w": 0.12,
   "h": 0.065,
   "px": [
    504,
+=======
+  "w": 0.06,
+  "h": 0.065,
+  "px": [
+   252,
+>>>>>>> origin/main
    273
   ]
  },
@@ -292,11 +317,19 @@
  "97772": {
   "nome": "Painel de controle da plataforma",
   "tipo": "ppanel",
+<<<<<<< HEAD
   "w": 0.15,
   "h": 0.12,
   "px": [
    630,
    504
+=======
+  "w": 0.13,
+  "h": 0.08,
+  "px": [
+   546,
+   336
+>>>>>>> origin/main
   ]
  },
  "114334": {
