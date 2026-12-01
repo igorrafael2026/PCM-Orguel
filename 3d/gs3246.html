@@ -130,6 +130,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <button class="btn" id="bIn" title="Deixa a carcaça do conjunto selecionado transparente">Ver interno</button>
       <button class="btn" id="bIso">Isolar</button>
       <button class="btn" id="bReset">Centralizar</button>
+      <button class="btn" id="bSch" style="flex-basis:100%">📐 Esquemas hidráulico e elétrico</button>
     </div>
     <div class="note" id="srcNote">Modelo esquemático baseado no manual de peças Genie 97384GT. As posições são aproximadas e serão refinadas com fotos da máquina.</div>
   </div>
@@ -322,7 +323,11 @@ const plane=(w,h)=>new THREE.PlaneGeometry(w,h);
 function grp(parent, x=0,y=0,z=0){ const g=new THREE.Group(); g.position.set(x,y,z); parent.add(g); return g; }
 function between(mesh,a,b){ const d=V().subVectors(b,a); const L=d.length(); mesh.position.copy(a).addScaledVector(d,.5); mesh.scale.set(1,Math.max(L,1e-4),1); mesh.quaternion.setFromUnitVectors(UP,d.normalize()); }
 function tube(comp,fin,r,o={}){ const me=mk(comp,new THREE.BufferGeometry(),fin,0,0,0,o); me.userData.tubeR=r; return me; }
-function setTube(me,pts){ me.geometry.dispose(); me.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'centripetal'),Math.max(16,pts.length*14),me.userData.tubeR,10,false); }
+function setTube(me,pts){ me.geometry.dispose(); const cv=new THREE.CatmullRomCurve3(pts,false,'centripetal'); me.userData.curve=cv; me.geometry=new THREE.TubeGeometry(cv,Math.max(16,pts.length*14),me.userData.tubeR,10,false); }
+// etiqueta flutuante (número de item da mangueira / nome da porta do manifold)
+const TAGS=[];
+function tag(text, comp, color='#f2c200'){ const tx=ctex(128,64,(g,w,h)=>{ g.fillStyle='rgba(8,16,32,.88)'; g.beginPath(); g.roundRect(3,3,w-6,h-6,14); g.fill(); g.strokeStyle=color; g.lineWidth=5; g.stroke(); g.fillStyle='#fff'; g.font='bold 34px Arial'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(text,w/2,h/2+2); });
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,transparent:true})); sp.scale.set(.06,.03,1); sp.renderOrder=20; sp.visible=false; scene.add(sp); TAGS.push({sp,comp}); return sp; }
 // perfil 2D extrudado (placas recortadas, chapas com furos reais)
 function shapeGeo(outline, holes=[], depth=.01, bevel=.002){
   const s=new THREE.Shape(outline.map(([x,y])=>new THREE.Vector2(x,y)));
@@ -356,14 +361,14 @@ const D = { L:2.26, W:1.17, wR:.19, wW:.13, wb:1.86, tz:.515, chTop:.46, armL:1.
 
 /* ---------- CHASSI (azul claro, faixa superior lisa, portas das bandejas, saia inferior) ---------- */
 { const c='chassis';
-  mk(c,rbox(2.02,.022,.78,.006),'genie',0,.449,0,{label:'Chapa superior do chassi'});
+  mk(c,rbox(2.02,.022,1.15,.006),'genie',0,.449,0,{label:'Chapa superior do chassi'});
   // furos e recortes na chapa superior (passagem de mangueiras, foto IMG_1592)
   for (const [x,z] of [[-.6,-.25],[-.6,.25],[.1,-.3],[.1,.3],[.62,-.28]]) mk(c,new THREE.CircleGeometry(.022,20),'black',x,.4605,z,{rot:[-Math.PI/2,0,0],noShadow:true});
   for (const sz of [-1,1]){
-    mk(c,rbox(2.02,.085,.03,.006),'genie',0,.405,sz*.375,{label:'Faixa lateral do chassi'});
-    mk(c,rbox(2.02,.03,.08,.006),'genie',0,.295,sz*.35);
+    mk(c,rbox(2.02,.095,.02,.006),'genie',0,.405,sz*.588,{label:'Faixa lateral do chassi'});
+    mk(c,rbox(2.02,.16,.012,.004),'genie2',0,.37,sz*.2,{label:'Longarina central do chassi'});
   }
-  mk(c,rbox(2.02,.012,.72,.004),'genie2',0,.285,0,{label:'Chapa inferior'});
+  mk(c,rbox(2.02,.012,.4,.004),'genie2',0,.285,0,{label:'Chapa inferior'});
   // testas dianteira e traseira com recorte da roda livre (T-handle, foto IMG_1592) e alça de reboque
   for (const sx of [-1,1]){
     const xe=sx*(D.L/2-.11);
@@ -462,73 +467,71 @@ const pothole=[];
   }
   mk(c,rbox(.07,.04,.55,.005),'scissor',-.5,.3,0,{k:['206.2:1','306.2:33'],label:'Empurrador do pothole'});
 }
-/* ---------- BANDEJA DE BATERIAS (207.4) — lado −Z: porta com recortes, 4 Trojan T-105 Plus, carregador e conector Anderson ---------- */
+/* ---------- BANDEJA DE BATERIAS (207.4) — lado −Z: porta, 4 Trojan T-105 Plus (264×181×276 mm) em 2×2, carregador e conector Anderson ---------- */
 const BT={};
-{ const c='batt', z0=-.44;
+{ const c='batt', z0=-.39;
   const sh={shell:true,k:['207.4:7','207.4:7A']};
-  const door=[...roundRect(1.1,.33,.05)];
-  mk(c,shapeGeo(door,[{pts:[[.34,.02],[.46,.02],[.46,.1],[.34,.1]]},{pts:[[.36,-.13],[.5,-.13],[.5,-.06],[.36,-.06]]},{pts:[[-.52,.1],[-.42,.1],[-.42,.125],[-.52,.125]]}],.014,.003),'genie',0,.27,-.588,{...sh,label:'Porta da bandeja de baterias',ex:[0,0,-.4]});
-  mk(c,rbox(.11,.075,.03,.006),'blk',.4,.33,-.595,{k:'207.4:13',label:'Trinco da bandeja (alça preta)',ex:[0,0,-.42]});
-  mk(c,rbox(1.1,.018,.3,.004),'blk',0,.112,z0,{...sh,label:'Caixa das baterias'});
-  mk(c,rbox(.018,.3,.3,.004),'blk',.55,.26,z0,{...sh}); mk(c,rbox(.018,.3,.3,.004),'blk',-.55,.26,z0,{...sh});
-  mk(c,rbox(1.1,.3,.012,.004),'blk',0,.26,z0+.15,{...sh});
-  // 4 baterias em 2×2 (foto IMG_1549), tampas brancas de 3 células, terminais e etiqueta Motive
+  mk(c,shapeGeo(roundRect(1.1,.25,.04),[{pts:[[.34,.0],[.46,.0],[.46,.07],[.34,.07]]},{pts:[[.36,-.1],[.5,-.1],[.5,-.05],[.36,-.05]]},{pts:[[-.52,.075],[-.42,.075],[-.42,.095],[-.52,.095]]}],.014,.003),'genie',0,.235,-.588,{...sh,label:'Porta da bandeja de baterias',ex:[0,0,-.4]});
+  mk(c,rbox(.11,.07,.03,.006),'blk',.4,.27,-.595,{k:'207.4:13',label:'Trinco da bandeja (alça preta)',ex:[0,0,-.42]});
+  mk(c,rbox(1.1,.018,.385,.004),'blk',0,.112,z0,{...sh,label:'Caixa das baterias'});
+  for (const x of [-.55,.55]) mk(c,rbox(.018,.25,.385,.004),'blk',x,.24,z0,{...sh});
+  mk(c,rbox(1.1,.25,.012,.004),'blk',0,.24,-.2,{...sh});
   BT.posts=[];
-  [[-.08,-.07],[.18,-.07],[-.08,.07],[.18,.07]].forEach(([x,z],i)=>{
-    const bg=grp(G[c],x,.121,z0+z);
+  [[.03,-.295],[.30,-.295],[.03,-.485],[.30,-.485]].forEach(([x,z],i)=>{
+    const bg=grp(G[c],x,.121,z);
     const K=['207.4:10','207.4:10B'];
-    mk(c,rbox(.25,.24,.13,.006),'batt',0,.12,0,{parent:bg,k:K,label:'Bateria 6 V Trojan T-105 Plus',ex:[0,.45,0]});
-    mk(c,rbox(.255,.018,.135,.005),'batt',0,.249,0,{parent:bg,k:K,ex:[0,.45,0]});
-    for (const dx of [-.07,0,.07]){ mk(c,cyl(.015,.02,20),'white',dx,.265,.015,{parent:bg,k:K,ex:[0,.45,0]}); mk(c,rbox(.014,.012,.03,.003),'white',dx,.262,-.01,{parent:bg,k:K,ex:[0,.45,0]}); }
-    for (const dx of [-.1,.1]){ mk(c,cyl(.013,.03,16),'steel',dx,.27,-.04,{parent:bg,k:K,ex:[0,.45,0]}); BT.posts.push(bg.position.clone().add(V(dx,.285,-.04))); }
-    mk(c,plane(.12,.03),0xffffff,.02,.2585,-.045,{parent:bg,k:K,rot:[-Math.PI/2,0,0],map:TX.battery,m:0,r:.4,ex:[0,.45,0],noShadow:true});
+    mk(c,rbox(.264,.25,.181,.008),'batt',0,.125,0,{parent:bg,k:K,label:'Bateria 6 V Trojan T-105 Plus (264×181×276 mm)',ex:[0,.45,0]});
+    mk(c,rbox(.268,.016,.185,.006),'batt',0,.256,0,{parent:bg,k:K,ex:[0,.45,0]});
+    for (const dx of [-.075,0,.075]){ mk(c,cyl(.016,.018,20),'white',dx,.272,.03,{parent:bg,k:K,ex:[0,.45,0]}); mk(c,rbox(.016,.012,.034,.003),'white',dx,.27,.002,{parent:bg,k:K,ex:[0,.45,0]}); }
+    for (const dx of [-.105,.105]){ mk(c,cyl(.014,.03,16),'steel',dx,.278,-.06,{parent:bg,k:K,ex:[0,.45,0]}); mk(c,cyl(.008,.03,8),'zinc',dx,.3,-.06,{parent:bg,k:K,ex:[0,.45,0]}); BT.posts.push(bg.position.clone().add(V(dx,.3,-.06))); }
+    mk(c,plane(.13,.032),0xffffff,.0,.2645,-.07,{parent:bg,k:K,rot:[-Math.PI/2,0,0],map:TX.battery,m:0,r:.4,ex:[0,.45,0],noShadow:true});
   });
-  // cabos de ligação entre baterias (pretos, arqueados)
-  [[0,1],[1,3],[3,2]].forEach(([a,b],i)=>{ const p=BT.posts[a*2+1], q=BT.posts[b*2]; setTube(tube(c,'cable',.009,{k:['211.18:1','211.18:2','211.18:7','211.18:8'],label:'Cabo de ligação entre baterias',ex:[0,.45,0]}),[p,p.clone().lerp(q,.5).add(V(0,.06,0)),q]); });
-  // conector Anderson cinza e fusível (foto IMG_1547)
-  const ag=grp(G[c],-.3,.4,z0+.12);
+  // cabos de ligação em série (6 V × 4 = 24 V)
+  [[0,1],[1,3],[3,2]].forEach(([a,b])=>{ const p=BT.posts[a*2+1], q=BT.posts[b*2]; setTube(tube(c,'cable',.009,{k:['211.18:1','211.18:2','211.18:7','211.18:8'],label:'Cabo de ligação entre baterias',ex:[0,.45,0]}),[p,p.clone().lerp(q,.5).add(V(0,.07,0)),q]); });
+  const ag=grp(G[c],-.2,.44,-.25);
   mk(c,rbox(.09,.035,.05,.008),'plasticG',0,0,0,{parent:ag,k:'207.4:6',label:'Conector Anderson SB (bateria)',ex:[0,.3,0]});
   mk(c,rbox(.09,.035,.05,.008),'plasticG',.095,0,0,{parent:ag,k:'207.4:6',ex:[0,.3,0]});
-  mk(c,rbox(.07,.02,.03,.004),'black',.03,.01,-.05,{parent:ag,k:'207.4:5',label:'Fusível 275 A (porta-fusível)',ex:[0,.45,0]});
-  BT.anderson=V(-.3,.42,z0+.12);
+  mk(c,rbox(.07,.02,.03,.004),'black',.03,-.03,-.05,{parent:ag,k:'207.4:5',label:'Fusível 275 A (porta-fusível)',ex:[0,.45,0]});
+  BT.anderson=V(-.2,.44,-.25);
 }
 { const c='charger';
   // carregador preto aletado na ponta da bandeja (foto IMG_1548)
-  const g=grp(G[c],-.42,.121,-.44);
+  const g=grp(G[c],-.31,.121,-.4);
   const K=['208.1:1','208.1:1E'];
   mk(c,rbox(.17,.17,.21,.006),'blk',0,.085,0,{parent:g,k:K,label:'Carregador de baterias 24 V',ex:[0,.35,-.3]});
   for (let i=0;i<14;i++) mk(c,box(.006,.17,.012),'blk',-.08+i*.0123,.085,-.11,{parent:g,k:K,ex:[0,.35,-.3],noShadow:true});
   for (let i=0;i<12;i++) mk(c,box(.004,.02,.2),'blk',-.075+i*.0136,.18,0,{parent:g,k:K,ex:[0,.35,-.3],noShadow:true});
   mk(c,plane(.16,.08),0xffffff,.0,.1,.106,{parent:g,k:K,map:TX.charger,m:.2,r:.5,ex:[0,.35,-.3],noShadow:true});
-  setTube(tube(c,'red',.004,{k:K,label:'Saída do carregador'}),[V(-.4,.27,-.33),V(-.36,.33,-.36),V(-.31,.43,-.32)]);
+  setTube(tube(c,'red',.004,{k:K,label:'Saída do carregador'}),[V(-.3,.27,-.29),V(-.26,.36,-.3),V(-.2,.43,-.27)]);
 }
 /* ---------- BANDEJA DE MÓDULOS (209.4) — lado +Z: tanque Genie, filtro Donaldson, motor GE, ECU, relés (fotos IMG_1560–1564) ---------- */
 const PU={};
 { const c='module', z0=.44;
   const sh={shell:true,k:['209.4:1','209.4:1A']};
   // porta com recorte do controle de solo e alça (foto IMG_1559)
-  mk(c,shapeGeo(roundRect(1.1,.33,.05),[{pts:[[-.43,-.13],[-.33,-.13],[-.33,.1],[-.43,.1]]},{pts:[[-.52,.05],[-.47,.05],[-.47,.11],[-.52,.11]]}],.014,.003),'genie',0,.27,.588,{...sh,label:'Porta da bandeja de módulos',ex:[0,0,.4]});
-  mk(c,rbox(.11,.075,.03,.006),'blk',-.48,.29,.598,{k:'209.4:10',label:'Trinco da bandeja (alça preta)',ex:[0,0,.42]});
+  mk(c,shapeGeo(roundRect(1.1,.25,.04),[{pts:[[-.43,-.105],[-.33,-.105],[-.33,.095],[-.43,.095]]},{pts:[[-.52,.03],[-.47,.03],[-.47,.09],[-.52,.09]]}],.014,.003),'genie',0,.235,.588,{...sh,label:'Porta da bandeja de módulos',ex:[0,0,.4]});
+  mk(c,rbox(.11,.07,.03,.006),'blk',-.48,.29,.598,{k:'209.4:10',label:'Trinco da bandeja (alça preta)',ex:[0,0,.42]});
   mk(c,rbox(1.1,.018,.3,.004),'genie',0,.112,z0,{...sh});
   mk(c,rbox(1.1,.3,.012,.004),'genie',0,.26,z0-.15,{...sh,label:'Painel interno da bandeja'});
   // tanque de plástico cinza com "Genie" em relevo, formato L, tampa sextavada preta
   const tg=grp(G[c],.24,.121,z0);
-  const tshape=[[-.26,-.12],[.27,-.12],[.27,.12],[-.04,.12],[-.04,.0],[-.26,.0]];
+  const tshape=[[-.24,-.09],[.26,-.09],[.26,.09],[-.02,.09],[-.02,.0],[-.24,.0]];
   const tank=mk(c,shapeGeo(tshape,[],.2,.025),'tank',0,.12,0,{parent:tg,k:'209.4:13',label:'Tanque hidráulico (plástico, P/N 98244)',ex:[.1,.35,0]});
-  tank.rotation.set(-Math.PI/2,0,0); tank.position.set(0,.13,0); tank.scale.set(1,1,1.25);
+  tank.rotation.set(-Math.PI/2,0,0); tank.position.set(0,.13,0);
   mk(c,plane(.28,.14),0xffffff,.12,.2315,0,{parent:tg,k:'209.4:13',rot:[-Math.PI/2,0,0],map:TX.tankTop,m:0,r:.7,ex:[.1,.35,0],noShadow:true});
-  mk(c,cyl(.04,.025,6),'plastic',.2,.243,.06,{parent:tg,k:'209.4:11',label:'Tampa sextavada do tanque',ex:[.1,.5,0]});
+  mk(c,cyl(.04,.025,6),'plastic',.2,.243,.03,{parent:tg,k:'209.4:11',label:'Tampa sextavada do tanque',ex:[.1,.5,0]});
   mk(c,cyl(.012,.02,6),'zinc',.05,.24,.0,{parent:tg,k:'209.4:14',label:'Respiro do tanque',ex:[.1,.5,0]});
-  for (const x of [-.18,.18]) mk(c,rbox(.05,.025,.04,.006),'tank',x,.012,.13,{parent:tg,k:'209.4:13',label:'Pé de fixação do tanque'});
+  for (const x of [-.18,.18]) mk(c,rbox(.05,.025,.04,.006),'tank',x,.012,.1,{parent:tg,k:'209.4:13',label:'Pé de fixação do tanque'});
   // filtro Donaldson P551551 (branco, rosqueado) com cabeçote de alumínio preso em suporte azul
   const fg=grp(G[c],-.09,.121,z0+.06);
   const KF=['501.3:5','209.4:22'];
-  mk(c,cyl(.048,.16,36),0xffffff,0,.08,0,{parent:fg,k:KF,label:'Filtro hidráulico Donaldson P551551',map:TX.filter,m:.1,r:.4,ex:[0,.35,.25]});
-  mk(c,cyl(.044,.012,36),'steel',0,.166,0,{parent:fg,k:KF,ex:[0,.35,.25]});
-  mk(c,rbox(.11,.05,.08,.008),'alu',0,.195,0,{parent:fg,k:KF,label:'Cabeçote do filtro',ex:[0,.35,.25]});
-  mk(c,rbox(.16,.006,.12,.002),'genie',-.02,.224,0,{parent:fg,k:'209.4:2',label:'Suporte do filtro'});
-  for (const x of [-.06,.06]) mk(c,cyl(.012,.03,6),'steel',x,.195,0,{parent:fg,k:KF,rot:RZ,ex:[0,.35,.25]});
-  PU.filterIn=V(-.15,.316,z0+.06); PU.filterOut=V(-.03,.316,z0+.06);
+  mk(c,cyl(.0465,.141,36),0xffffff,0,.0705,0,{parent:fg,k:KF,label:'Filtro hidráulico Donaldson P551551 (Ø93 × 141 mm)',map:TX.filter,m:.1,r:.4,ex:[0,.35,.25]});
+  mk(c,cyl(.043,.012,36),'steel',0,.147,0,{parent:fg,k:KF,ex:[0,.35,.25]});
+  mk(c,rbox(.11,.05,.08,.008),'alu',0,.176,0,{parent:fg,k:KF,label:'Cabeçote do filtro',ex:[0,.35,.25]});
+  mk(c,rbox(.16,.006,.12,.002),'genie',-.02,.205,0,{parent:fg,k:'209.4:2',label:'Suporte do filtro'});
+  for (const x of [-.06,.06]) mk(c,cyl(.012,.03,6),'steel',x,.176,0,{parent:fg,k:KF,rot:RZ,ex:[0,.35,.25]});
+  PU.filterIn=V(-.165,.297,z0+.06); PU.filterOut=V(-.015,.297,z0+.06);
+  PU.tankRet=V(.32,.352,z0-.03); PU.tankSuc=V(.18,.352,z0-.05);
   // ECU (caixa metálica com etiqueta) e módulo de relés azul, no painel interno
   const pg=grp(G[c],-.25,.121,z0-.14);
   mk(c,rbox(.15,.11,.06,.006),'alu',.12,.16,.03,{parent:pg,k:'209.4:8',label:'ECU – módulo de controle Gen 5',ex:[0,.25,.35]});
@@ -554,8 +557,8 @@ const PU={};
 }
 /* ---------- CONTROLES DE SOLO (210.5) — rebaixo vertical na porta: chave, etiqueta de patrimônio, horímetro, alavanca, emergência (foto IMG_1559) ---------- */
 { const c='gctrl', gx=-.38, gz=.585;
-  const pg=grp(G[c],gx,.27,gz-.006);
-  mk(c,rbox(.1,.23,.006,.002),'genie2',0,0,0,{parent:pg,k:'210.5:12',label:'Painel de controle de solo (rebaixo)',ex:[0,0,.15]});
+  const pg=grp(G[c],gx,.235,gz-.006);
+  mk(c,rbox(.1,.2,.006,.002),'genie2',0,0,0,{parent:pg,k:'210.5:12',label:'Painel de controle de solo (rebaixo)',ex:[0,0,.15]});
   mk(c,cyl(.017,.014,24),'zinc',-.0,.085,.008,{parent:pg,k:'210.5:9',rot:RX,label:'Chave de ignição (3 posições)',ex:[0,0,.18]});
   mk(c,box(.004,.014,.004),'black',0,.085,.016,{parent:pg,k:'210.5:9',ex:[0,0,.18],noShadow:true});
   mk(c,cyl(.028,.012,36),'genie2',0,.015,.007,{parent:pg,k:'210.5:10',rot:RX,label:'Horímetro (HOURS)',ex:[0,0,.18]});
@@ -582,6 +585,17 @@ const MAN={};
   mk(c,cyl(.008,.03,12),'yellow',0,.095,.08,{parent:mg,k:'503.1:1',label:'Niple de diagnóstico',ex:[0,.6,.2]});
   for (const dz of [-.08,-.03,.02,.07]) mk(c,cyl(.009,.02,6),'brass',0,-.09,dz,{parent:mg,k:'503.1:A',ex:[0,.45,.2]});
   MAN.p=(dy,dz)=>V(mx,.3+dy,mz+dz);
+  // portas: topo M1 M3 M2 M4 S1 S2 V L · lateral externa T P TP · lateral interna B HP · fundo ACC
+  MAN.port={};
+  [['M1',-.095],['M3',-.068],['M2',-.041],['M4',-.014],['S1',.013],['S2',.04],['V',.067],['L',.094]].forEach(([n,dz])=>{ MAN.port[n]=V(mx-.02,.392,mz+dz); });
+  MAN.port.T=V(mx+.072,.35,mz+.09); MAN.port.P=V(mx+.072,.29,mz+.09); MAN.port.TP=V(mx+.072,.245,mz+.09);
+  MAN.port.B=V(mx-.072,.25,mz-.1); MAN.port.HP=V(mx-.072,.33,mz-.1); MAN.port.ACC=V(mx,.208,mz-.06);
+  const PN={M1:'Motor de tração esquerdo',M3:'Motor de tração esquerdo',M2:'Motor de tração direito',M4:'Motor de tração direito',S1:'Cilindro de direção (esq.)',S2:'Cilindro de direção (dir.)',V:'Cilindros de elevação',L:'Dreno/respiro dos cilindros',T:'Retorno ao tanque (filtro)',P:'Pressão da bomba',TP:'Ponto de teste (niple)',B:'Manifold de liberação do freio',HP:'Alta pressão (tampada)',ACC:'Acumulador'};
+  for (const [n,pt] of Object.entries(MAN.port)){
+    const top=['M1','M3','M2','M4','S1','S2','V','L'].includes(n), side=n==='T'||n==='P'||n==='TP'?1:(n==='B'||n==='HP'?-1:0);
+    mk(c,cyl(.011,.016,6),'brass',pt.x,pt.y,pt.z,{rot:side?RZ:(n==='ACC'?[Math.PI,0,0]:[0,0,0]),k:'503.1:A',label:'Porta '+n+' do manifold – '+PN[n],ex:[0,.45,.2]});
+    const sp=tag(n,'hyd','#4da3ff'); sp.position.copy(pt).add(V(side*.04,top?.035:(n==='ACC'?-.03:0),0)); sp.userData.port=1;
+  }
   const ag=grp(G[c],mx-.03,.3,mz-.21);
   mk(c,lathe([[0,-.08],[.03,-.08],[.045,-.06],[.045,.06],[.03,.08],[0,.08]]),'steel',0,0,0,{parent:ag,k:['214.2:3','501.3:10'],label:'Acumulador (pré-carga 180 psi)',ex:[0,.45,-.1]});
   // liberação do freio: bomba manual (manopla preta grande) + válvula piloto (manopla preta pequena), acessadas pela lateral
@@ -668,32 +682,53 @@ const OVL={};
   OVL.ls=mk(c,rbox(.03,.08,.03,.004),'paint',0,0,0,{k:['702.3:13','702.3:17','702.3:17A'],label:'Chave limite de elevação'});
   OVL.ptr=mk(c,rbox(.16,.02,.03,.004),'scissor',0,0,0,{k:'702.3:3',label:'Ponteiro'});
 }
-/* ---------- MANGUEIRAS (508.3) — pretas (Parker Push-Lok) saindo/chegando nas portas reais ---------- */
-const HOSE={};
-{ const c='hyd', H=(id,k,lb,fin='hose',r=.0095)=>{ HOSE[id]=tube(c,fin,r,{k,label:lb}); };
-  H('press','508.3:11','Mangueira de pressão bomba → manifold');
-  H('filt','508.3:12D','Mangueira manifold → filtro');
-  H('drvL','508.3:13E','Mangueira do motor de tração esq.'); H('drvR','508.3:14E','Mangueira do motor de tração dir.');
-  H('drvL2','508.3:13E','Mangueira do motor de tração esq. (retorno)'); H('drvR2','508.3:14E','Mangueira do motor de tração dir. (retorno)');
-  H('steer','508.3:15D','Mangueiras do cilindro de direção');
-  H('brk','508.3:16D','Mangueira manifold → bomba manual de freio'); H('brkL','508.3:17B','Mangueira de freio esq.'); H('brkR','508.3:18B','Mangueira de freio dir.');
-  H('lift','508.3:19','Mangueira de elevação manifold → cilindro inferior'); H('up','508.3:20','Mangueira do cilindro superior (297")',undefined,.009);
-  H('draw','508.3:29','Tubo de sucção tanque → bomba','alu',.012); H('ret','508.3:30','Tubo de retorno filtro → tanque','alu',.011);
-  H('acc','508.3:31','Mangueira do acumulador');
-  const fx=D.wb/2, rx=-D.wb/2;
-  setTube(HOSE.press,[PU.pumpOut,V(-.02,.3,.42),V(.25,.15,.33),V(.5,.15,.3),MAN.p(-.06,-.05)]);
-  setTube(HOSE.filt,[MAN.p(-.06,.08),V(.5,.17,.4),V(.0,.33,.52),PU.filterIn]);
-  // mangueiras dos motores passam em laço por baixo da frente do chassi (foto IMG_1550)
-  for (const [id,sz,dy] of [['drvL',-1,0],['drvL2',-1,.02],['drvR',1,0],['drvR2',1,.02]])
-    setTube(HOSE[id],[MAN.p(dy,sz*.1),V(.8,.2+dy,sz*.12),V(.9,.13+dy,sz*.2),V(.96,.2+dy,sz*.35),STEER['motor'+sz].clone().add(V(0,dy,0))]);
-  setTube(HOSE.steer,[MAN.p(.08,-.1),V(.72,.36,.0),STEER.ports[0]]);
-  setTube(HOSE.brk,[MAN.p(-.08,.0),V(.4,.13,.2),V(.1,.13,.3),MAN.brk]);
-  setTube(HOSE.brkL,[MAN.brk,V(-.4,.13,.0),V(-.8,.2,-.1),BRK[-1]]);
-  setTube(HOSE.brkR,[MAN.brk,V(-.4,.14,.25),V(-.8,.2,.25),BRK[1]]);
-  setTube(HOSE.draw,[V(.0,.17,.44),V(-.05,.16,.44),PU.pumpIn]);
-  setTube(HOSE.ret,[PU.filterOut,V(.02,.36,.5),V(.1,.38,.44),V(.18,.39,.44)]);
-  setTube(HOSE.acc,[MAN.p(0,-.11).add(V(-.03,0,0)),V(.63,.3,.15),V(.63,.3,.12)]);
+/* ---------- MANGUEIRAS (508.3) — mapa oficial da Genie (manual de peças pág. 758 e esquema hidráulico 6-120) ---------- */
+const HOSE={}, HOSE_INFO={};
+{ const c='hyd';
+  const H=(id,item,k,lb,de,para,fin='hose',r=.0095)=>{ HOSE[id]=tube(c,fin,r,{k,label:`${lb} (item ${item})`}); HOSE_INFO[id]={item,k,lb,de,para}; HOSE[id].userData.tag=tag(String(item),'hyd'); };
+  H('p11',11,'508.3:11','Mangueira de pressão','bomba (saída, bandeja de módulos)','porta P do manifold de funções');
+  H('t12',12,'508.3:12D','Mangueira manifold → filtro','porta T do manifold de funções','entrada do filtro de retorno (Donaldson P551551)');
+  H('r30',30,'508.3:30','Tubo de retorno','saída do filtro de retorno','tanque hidráulico (topo)','alu',.011);
+  H('s29',29,'508.3:29','Tubo de sucção','tanque hidráulico','entrada da bomba','alu',.012);
+  H('m13L',13,'508.3:13E','Mangueira do motor de tração','porta M1 do manifold','motor de tração esquerdo (porta de baixo)');
+  H('m14L',14,'508.3:14E','Mangueira do motor de tração','porta M3 do manifold','motor de tração esquerdo (porta de cima)');
+  H('m14R',14,'508.3:14E','Mangueira do motor de tração','porta M2 do manifold','motor de tração direito (porta de cima)');
+  H('m13R',13,'508.3:13E','Mangueira do motor de tração','porta M4 do manifold','motor de tração direito (porta de baixo)');
+  H('d15a',15,'508.3:15D','Mangueira do cilindro de direção','porta S1 do manifold','cilindro de direção (lado da base)');
+  H('d15b',15,'508.3:15D','Mangueira do cilindro de direção','porta S2 do manifold','cilindro de direção (lado da haste)');
+  H('v19',19,'508.3:19','Mangueira de elevação','porta V do manifold','tê de distribuição junto à base do cilindro inferior');
+  H('v25',25,'508.3:25','Mangueira do cilindro de elevação inferior','tê de distribuição','porta 1 do cilindro inferior (válvula de descida)');
+  H('v20',20,'508.3:20','Mangueira do cilindro de elevação superior (297")','tê de distribuição','porta 1 do cilindro superior','hose',.009);
+  H('a21',21,'508.3:21','Linha de dreno/respiro (mangueira 3/8")','porta L do manifold','união junto ao cilindro inferior','hose',.0065);
+  H('a23',23,'508.3:23','Linha de dreno/respiro (mangueira 3/8")','união','topo (lado da haste) do cilindro inferior','hose',.0065);
+  H('a24',24,'508.3:24','Linha de dreno/respiro (mangueira 3/8")','união','topo (lado da haste) do cilindro superior','hose',.0065);
+  H('c31',31,'508.3:31','Mangueira do acumulador','porta ACC do manifold','acumulador (180 psi)');
+  H('b16',16,'508.3:16D','Mangueira do freio','porta B do manifold','porta B1 do manifold de liberação do freio');
+  H('b17',17,'508.3:17B','Mangueira do freio esquerdo','manifold de liberação do freio','freio hidráulico esquerdo');
+  H('b18',18,'508.3:18B','Mangueira do freio direito','manifold de liberação do freio','freio hidráulico direito');
+  const P=MAN.port, fx=D.wb/2;
+  const mot=(sz,up)=>STEER['motor'+sz].clone().add(V(0,up?.02:-.02,0));
+  setTube(HOSE.p11,[PU.pumpOut,V(-.02,.32,.44),V(.25,.15,.33),V(.6,.15,.42),P.P.clone().add(V(.06,0,0)),P.P]);
+  setTube(HOSE.t12,[P.T,P.T.clone().add(V(.06,0,0)),V(.55,.2,.5),V(.1,.3,.52),PU.filterIn]);
+  setTube(HOSE.r30,[PU.filterOut,V(.03,.33,.5),V(.2,.4,.43),PU.tankRet.clone().add(V(0,.03,0)),PU.tankRet]);
+  setTube(HOSE.s29,[PU.tankSuc,PU.tankSuc.clone().add(V(0,.04,0)),V(.02,.4,.4),V(-.06,.3,.45),PU.pumpIn]);
+  // as quatro mangueiras de tração descem e passam em laço por baixo da frente do chassi (foto IMG_1550)
+  for (const [id,n,sz,up,dy] of [['m13L','M1',-1,0,0],['m14L','M3',-1,1,.015],['m14R','M2',1,1,.015],['m13R','M4',1,0,0]])
+    setTube(HOSE[id],[P[n],P[n].clone().add(V(0,.05,0)),V(.8,.24+dy,P[n].z*.6),V(.9,.13+dy,sz*.2),V(.97,.2+dy,sz*.36),mot(sz,up)]);
+  setTube(HOSE.d15a,[P.S1,P.S1.clone().add(V(0,.05,0)),V(.7,.4,.12),STEER.ports[0]]);
+  setTube(HOSE.d15b,[P.S2,P.S2.clone().add(V(0,.06,0)),V(.72,.42,.08),STEER.ports[1]]);
+  const acc=V(.63,.39,.12);
+  setTube(HOSE.c31,[P.ACC,P.ACC.clone().add(V(0,-.03,0)),V(.62,.16,.18),V(.63,.2,.12),acc.clone().add(V(0,-.2,0))]);
+  setTube(HOSE.b16,[P.B,P.B.clone().add(V(-.05,0,0)),V(.4,.14,.15),V(.1,.14,.08),MAN.brk.clone().add(V(.06,0,0))]);
+  setTube(HOSE.b17,[MAN.brk.clone().add(V(-.06,0,-.03)),V(-.4,.15,-.05),V(-.8,.2,-.15),BRK[-1]]);
+  setTube(HOSE.b18,[MAN.brk.clone().add(V(-.06,0,.03)),V(-.4,.15,.2),V(-.8,.2,.25),BRK[1]]);
+  mk(c,cyl(.012,.03,6),'yellow',MAN.port.TP.x+.02,MAN.port.TP.y,MAN.port.TP.z,{rot:RZ,k:['508.3:5','503.1:1'],label:'Niple de teste (porta TP)'});
+  HOSE.tee=mk(c,rbox(.04,.03,.03,.005),'brass',0,0,0,{k:['508.3:22','508.3:34'],label:'Tê / união das linhas de elevação'});
+  HOSE.union=mk(c,rbox(.03,.025,.025,.005),'brass',0,0,0,{k:['508.3:22','508.3:34'],label:'União das linhas de dreno'});
 }
+// "onde fica" de cada mangueira, direto do mapa oficial
+for (const h of Object.values(HOSE_INFO)){ const k=h.k; const t=`Item ${h.item}: de ${h.de} → para ${h.para}.`; PART_WHERE[k]=PART_WHERE[k]&&!PART_WHERE[k].includes(t)?PART_WHERE[k]+' '+t:t; }
+function placeHoseTags(){ for (const [id,m] of Object.entries(HOSE)){ if(!m.userData||!m.userData.tag||!m.userData.curve) continue; m.userData.tag.position.copy(m.userData.curve.getPoint(.5)).add(V(0,.03,0)); } }
 /* ---------- PLATAFORMA (403.5) — azul, faixas antiderrapantes, guarda-corpos com cantos curvos, portão, extintor, porta-manual (fotos IMG_1567–1573) ---------- */
 const extG=new THREE.Group(); G.deck.add(extG);
 const EXT={};
@@ -817,15 +852,19 @@ BOX.position.set(.61,D.deckT+D.railH-.12,.3); BOX.rotation.y=Math.PI/2;
 // [PN, pai, x,y,z, face, escala, opções]  face: +z | -z | +x | -x | up
 const DECAL_POS = [
   // lado do controle de solo (+Z): assistência técnica Orguel na faixa do chassi; 82487 e 82476 na porta (foto IMG_1558)
-  ['ORG-ASSIST','chassis',-.32,.405,.391,'+z',.62,{}],
+  ['ORG-ASSIST','chassis',-.32,.405,.599,'+z',.62,{}],
   ['82487','module',-.15,.22,.5965,'+z',.85,{shell:1,ex:[0,0,.4]}], ['82476','module',.07,.22,.5965,'+z',.7,{shell:1,ex:[0,0,.4]}],
-  ['ORG-PATR','gctrl',-.38+.025,.27+.055,.5825,'+z',.55,{ex:[0,0,.18]}],
+  ['ORG-PATR','gctrl',-.38+.025,.235+.055,.5825,'+z',.55,{ex:[0,0,.18]}],
+  // adesivos do manual (desenho 120.1) mantidos na posição de fábrica
+  ['82567','gctrl',-.38,.235,.5822,'+z',.5,{ex:[0,0,.15]}], ['72143','gctrl',-.38,.15,.5828,'+z',.55,{ex:[0,0,.2]}],
+  ['82473','module',.22,.19,.5965,'+z',.55,{shell:1,ex:[0,0,.4]}], ['82502','module',-.22,.3,.5965,'+z',.5,{shell:1,ex:[0,0,.4]}],
+  ['62058','deck',.55,.065,.5712,'+z',.5,{}], ['62058','deck',.55,.065,-.5712,'-z',.5,{}],
   ['114372','module',.38,.3,.5965,'+z',.6,{shell:1,ex:[0,0,.4]}], ['82560','module',.38,.19,.5965,'+z',.55,{shell:1,ex:[0,0,.4]}],
   ['82482','module',.22,.33,.5965,'+z',.55,{shell:1,ex:[0,0,.4]}],
   // lado das baterias (−Z): logo ORGUEL na faixa do chassi; 82476, 82481 e 82497 na porta (foto IMG_1555)
-  ['ORG-LOGO','chassis',.45,.405,-.391,'-z',.4,{}],
-  ['82476','batt',.27,.34,-.5965,'-z',.62,{shell:1,ex:[0,0,-.4]}], ['82481','batt',.02,.34,-.5965,'-z',.62,{shell:1,ex:[0,0,-.4]}],
-  ['82497','batt',.31,.21,-.5965,'-z',.7,{shell:1,ex:[0,0,-.4]}],
+  ['ORG-LOGO','chassis',.45,.405,-.599,'-z',.4,{}],
+  ['82476','batt',.27,.31,-.5965,'-z',.62,{shell:1,ex:[0,0,-.4]}], ['82481','batt',.02,.31,-.5965,'-z',.62,{shell:1,ex:[0,0,-.4]}],
+  ['82497','batt',.31,.19,-.5965,'-z',.6,{shell:1,ex:[0,0,-.4]}],
   ['114370','batt',-.25,.3,-.5965,'-z',.55,{shell:1,ex:[0,0,-.4]}], ['114337','batt',-.4,.3,-.5965,'-z',.6,{shell:1,ex:[0,0,-.4]}],
   ['82474','batt',-.25,.18,-.5965,'-z',.6,{shell:1,ex:[0,0,-.4]}],
   // faixas refletivas nas pontas do chassi e da plataforma
@@ -833,7 +872,7 @@ const DECAL_POS = [
   ...[[1,1],[1,-1],[-1,1],[-1,-1]].flatMap(([sx,sz])=>[['REFLET','deck',sx*(D.deckL/2-.25),.065,sz*(D.deckW/2+.0012),sz>0?'+z':'-z',1,{}]]),
   // pontas do chassi: amarração p/ transporte, olhal, carga na roda, diagrama de transporte, setas
   ...[[1,1],[1,-1],[-1,1],[-1,-1]].flatMap(([sx,sz])=>[
-    ['52475','chassis',sx*.98,.405,sz*.3915,sz>0?'+z':'-z',.55,{}], ['82705','chassis',sx*.78,.405,sz*.3915,sz>0?'+z':'-z',.5,{}]]),
+    ['52475','chassis',sx*.98,.405,sz*.599,sz>0?'+z':'-z',.55,{}], ['82705','chassis',sx*.78,.405,sz*.599,sz>0?'+z':'-z',.5,{}], ['72086','chassis',sx*.88,.405,sz*.599,sz>0?'+z':'-z',.5,{}]]),
   ['43618','chassis',1.1315,.41,.25,'+x',.6,{}], ['114361','chassis',1.1315,.41,-.25,'+x',.6,{}], ['82495','chassis',-1.1315,.41,.3,'-x',.6,{}],
   ['43658','chassis',-1.1315,.41,-.3,'-x',.6,{}], ['114334','chassis',-1.1315,.25,-.42,'-x',.5,{}],
   // tesoura: risco de esmagamento nos braços externos + braço de segurança
@@ -904,11 +943,20 @@ function update(){
   if (Math.abs(lastLift-st.lift)>1e-4){
     lastLift=st.lift; CYL.low.g.updateMatrixWorld(true); CYL.up.g.updateMatrixWorld(true);
     const vW=CYL.low.g.localToWorld(CYL.low.valve.clone()), pL=CYL.low.g.localToWorld(CYL.low.port.clone()), pU=CYL.up.g.localToWorld(CYL.up.port.clone());
-    setTube(HOSE.lift,[MAN.p(.06,.05),V(.5,.42,.22),V(LB.x+.2,y0+.03,.18),vW.clone().add(V(0,-.05,.06)),vW]);
-    // mangueira do cilindro superior corre colada ao corpo do cilindro inferior e sobe pela tesoura (foto IMG_1581/1584)
+    const P=MAN.port, tee=V(LB.x+.22,y0+.03,.16), uni=V(LB.x+.3,y0+.03,.1);
+    HOSE.tee.position.copy(tee); HOSE.union.position.copy(uni);
+    setTube(HOSE.v19,[P.V,P.V.clone().add(V(0,.04,0)),V(.5,.47,.16),V(tee.x+.15,y0+.03,.16),tee]);
+    setTube(HOSE.v25,[tee,tee.clone().add(V(-.06,0,-.04)),vW.clone().add(V(0,-.05,.06)),vW]);
+    // a mangueira do cilindro superior corre colada ao corpo do cilindro inferior e sobe pela tesoura (foto IMG_1581/1584)
     const lTop=CYL.low.g.localToWorld(CYL.low.top.clone().add(V(.02,0,.03)));
-    const ub=[pL,lTop]; for (let l=1;l<=2;l++){ const p=armPt(l,-1,.55,.0,K); ub.push(V(p.x,p.y,.08)); } ub.push(pU);
-    setTube(HOSE.up,ub);
+    const ub=[tee,pL.clone().add(V(0,0,.03)),lTop]; for (let l=1;l<=2;l++){ const p=armPt(l,-1,.55,.0,K); ub.push(V(p.x,p.y,.08)); } ub.push(pU);
+    setTube(HOSE.v20,ub);
+    const tL=CYL.low.g.localToWorld(CYL.low.top.clone().add(V(-.01,.03,-.04))), tU=CYL.up.g.localToWorld(CYL.up.top.clone().add(V(-.01,.03,-.04)));
+    setTube(HOSE.a21,[P.L,P.L.clone().add(V(0,.05,0)),V(.5,.47,.1),V(uni.x+.12,y0+.03,.1),uni]);
+    setTube(HOSE.a23,[uni,uni.clone().add(V(0,.04,-.05)),tL]);
+    const ub2=[uni,uni.clone().add(V(0,.05,-.06)),tL.clone().add(V(0,0,-.03))]; for (let l=1;l<=2;l++){ const p=armPt(l,-1,.6,.0,K); ub2.push(V(p.x,p.y,-.08)); } ub2.push(tU);
+    setTube(HOSE.a24,ub2);
+    placeHoseTags();
     const pcPts=[V(-.38,.32,.55),V(cx-a*.5,y0+.03,.56)]; for (let l=0;l<D.lv;l++) pcPts.push(V(cx-a*.5,y0+l*h+h*.35+.03,.585)); pcPts.push(V(cx-a*.5,topY-.02,.585),V(-D.deckL/2+.3,topY+.12,D.deckW/2-.12));
     setTube(COMPM.wiring.find(m=>m.userData.dyn==='platcable'),pcPts);
     setTube(COMPM.sensors.find(m=>m.userData.dyn==='edown'),[V(-.38,.3,.5),V(-.4,.47,.3),V(LB.x-.2,y0+.05,.12),CYL.low.g.localToWorld(CYL.low.coil.clone())]);
@@ -923,6 +971,7 @@ function update(){
 const HI=new THREE.Color(), KEYC=new THREE.Color(0xff5a00), BLACK=new THREE.Color(0);
 function applyLook(){
   HI.set(css('--hi'));
+  const showTags=st.sel==='hyd'||st.sel==='manifold'; for (const t of TAGS) t.sp.visible=showTags && (t.sp.userData.port || st.sel==='hyd');
   const hasKey = st.key && KEYM[st.key];
   for (const me of MESHES){
     const u=me.userData, mat=me.material, inSel=st.sel===u.comp, isKey=hasKey && u.keys.includes(st.key);
@@ -1002,6 +1051,7 @@ function showComp(comp,{keepKey=false,focusIt=true}={}){
   const det=COMPS[comp].det;
   setHeader(COMPS[comp].n, COMPS[comp].d, where,
     (det?`<button class="chip${st.inside?' on':''}" data-act="inside">👁 Ver interno</button>`:'')+
+    (comp==='hyd'||comp==='manifold'?`<button class="chip hi" data-act="sch" data-i="1">🗺 Mapa de mangueiras</button><button class="chip hi" data-act="sch" data-i="0">📐 Esquema hidráulico</button>`:'')+(comp==='wiring'||comp==='gctrl'||comp==='pctrl'?`<button class="chip hi" data-act="sch" data-i="5">📐 Esquema elétrico</button>`:'')+
     `<button class="chip${st.iso?' on':''}" data-act="iso">Isolar</button><button class="chip" data-act="explode">💥 Explodir conjunto</button><button class="chip" data-act="home">← Todos os conjuntos</button>`);
   let html='';
   if (st.key){ const p=P.find(x=>keyOf(x)===st.key); if(p) html+=partCard(p); }
@@ -1044,6 +1094,11 @@ function intro(){
 }
 /* ---------- desenho do manual ---------- */
 let figState={pages:[],idx:0,zoom:1};
+const SCHEMAS=[['s294','Hidráulico (6-120)'],['p758','Mapa de mangueiras 1'],['p760','Mapa de mangueiras 2'],['s288','Legenda hidráulica 1'],['s289','Legenda hidráulica 2'],['s216','Elétrico 1/4'],['s217','Elétrico 2/4'],['s218','Elétrico 3/4'],['s219','Elétrico 4/4'],['s180','Chicote solo/nível'],['s181','Chicote plataforma'],['s176','Legenda elétrica'],['s177','Cores dos fios']];
+function openSchemas(i=0){ figState={pages:SCHEMAS.map(x=>x[0]),names:SCHEMAS.map(x=>x[1]),idx:i,zoom:1};
+  $('figT').innerHTML='Esquemas – manual de serviço Genie 97385<small>SN GS4607-84840 a GS4610A-95454 (inclui GS4608-94179)</small>';
+  $('figPages').innerHTML=`<select class="btn" style="flex:0 0 auto;width:auto;max-width:44vw" id="figSel">${SCHEMAS.map((x,j)=>`<option value="${j}"${j===i?' selected':''}>${x[1]}</option>`).join('')}</select>`;
+  $('figSel').onchange=e=>{ figState.idx=+e.target.value; setFig(); }; setFig(); $('fig').classList.add('open'); }
 function openFig(s,item){
   const sec=DATA.secoes[s]; if(!sec||!sec.fig.length) return;
   figState={pages:sec.fig,idx:0,zoom:1};
@@ -1051,7 +1106,7 @@ function openFig(s,item){
   $('figPages').innerHTML=sec.fig.length>1?sec.fig.map((p,i)=>`<button class="btn${i===0?' on':''}" style="flex:0 0 auto;width:36px" data-pg="${i}">${i+1}</button>`).join(''):'';
   setFig(); $('fig').classList.add('open');
 }
-function setFig(){ $('figImg').src='manual/p'+figState.pages[figState.idx]+'.jpg'; $('figImg').style.width=(100*figState.zoom)+'%'; $('figImg').style.maxWidth=(900*figState.zoom)+'px';
+function setFig(){ const pg=figState.pages[figState.idx]; $('figImg').src='manual/'+(String(pg).match(/^[ps]/)?pg:'p'+pg)+'.jpg'; $('figImg').style.width=(100*figState.zoom)+'%'; $('figImg').style.maxWidth=(900*figState.zoom)+'px';
   document.querySelectorAll('#figPages .btn').forEach((b,i)=>b.classList.toggle('on',i===figState.idx)); }
 $('figPages').addEventListener('click',e=>{ const b=e.target.closest('[data-pg]'); if(!b) return; figState.idx=+b.dataset.pg; setFig(); });
 $('figZp').onclick=()=>{ figState.zoom=Math.min(4,figState.zoom*1.4); setFig(); };
@@ -1067,6 +1122,7 @@ function onAct(el){
   else if (a==='iso'){ st.iso=!st.iso; $('bIso').classList.toggle('on',st.iso); applyLook(); showComp(st.sel,{keepKey:true,focusIt:false}); }
   else if (a==='explode'){ const to=st.exp>.5?0:1; expAnim={from:st.exp,to,t:0}; }
   else if (a==='home'){ intro(); resetView(); }
+  else if (a==='sch'){ openSchemas(+(el.dataset.i||0)); }
   else if (a==='copy'){ try{ navigator.clipboard.writeText(el.dataset.pn); el.textContent='PN copiado ✓'; }catch(e){} }
 }
 $('ph').addEventListener('click',e=>{ const c=e.target.closest('[data-comp]'); if(c){ showComp(c.dataset.comp); return; } const a=e.target.closest('[data-act]'); if(a) onAct(a); });
@@ -1084,6 +1140,7 @@ bind('exp','vExp',v=>Math.round(v*100)+'%','exp');
 $('bIn').onclick=()=>onAct({dataset:{act:'inside'}});
 $('bIso').onclick=()=>{ st.iso=!st.iso; $('bIso').classList.toggle('on',st.iso); applyLook(); };
 $('bReset').onclick=()=>resetView();
+$('bSch').onclick=()=>openSchemas(0);
 $('ctlhead').onclick=()=>{ $('ctrl').classList.toggle('collapsed'); $('ctlarrow').textContent=$('ctrl').classList.contains('collapsed')?'▾':'▴'; };
 $('grab').onclick=()=>{ const i=$('info'); if(i.classList.contains('min')){i.classList.remove('min');} else if(i.classList.contains('max')){i.classList.remove('max');i.classList.add('min');} else i.classList.add('max'); setTimeout(viewOffset,300); };
 new ResizeObserver(()=>viewOffset()).observe($('info'));
