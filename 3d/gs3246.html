@@ -969,10 +969,34 @@ function update(){
 }
 
 const HI=new THREE.Color(), KEYC=new THREE.Color(0xff5a00), BLACK=new THREE.Color(0);
+// peças onde as mangueiras do manifold chegam (bomba, filtro, tanque, motores, direção, freios, cilindros)
+let _ENDS=null;
+function hydEnds(){ if(_ENDS) return _ENDS; _ENDS=new Set();
+  for (const k of ['501.3:8','202.2:18','501.3:9','202.2:19','501.3:4','203.6:8','505.1:7B','505.1:7A','501.3:5','209.4:22','209.4:13','506.12:2D','506.12:2C','506.12:10','506.12:4','506.12:1A'])
+    for (const m of (KEYM[k]||[])) _ENDS.add(m);
+  return _ENDS; }
 function applyLook(){
   HI.set(css('--hi'));
-  const showTags=st.sel==='hyd'||st.sel==='manifold'; for (const t of TAGS) t.sp.visible=showTags && (t.sp.userData.port || st.sel==='hyd');
+  const showTags=st.sel==='hyd'||st.sel==='manifold'; for (const t of TAGS) t.sp.visible=showTags;
   const hasKey = st.key && KEYM[st.key];
+  // modo circuito: ao selecionar o manifold (bloco) ou as mangueiras, todo o resto some;
+  // ficam o bloco, as mangueiras ligadas a ele (leve destaque) e, bem suaves, as peças onde cada mangueira chega
+  const circuit = (st.sel==='manifold'||st.sel==='hyd') && !st.exp;
+  if (circuit){
+    const ends=hydEnds();
+    for (const me of MESHES){
+      const u=me.userData, mat=me.material, isKey=hasKey && u.keys.includes(st.key);
+      let op=0, em=0, col=BLACK;
+      if (u.comp===st.sel){ op=1; em=isKey?.45:(hasKey?0:.22); col=isKey?KEYC:HI; }
+      else if (u.comp==='manifold'||u.comp==='hyd'){ op=1; em=isKey?.45:.12; col=isKey?KEYC:HI; }
+      else if (ends.has(me)){ op=.28; em=.1; col=HI; }
+      else if (isKey){ op=1; em=.45; col=KEYC; }
+      if (hasKey && !isKey && op===1 && u.comp!==st.sel) op=.55;
+      mat.opacity=op; mat.depthWrite=op>.6; me.visible=op>.015;
+      mat.emissive.copy(em?col:BLACK); mat.emissiveIntensity=em;
+    }
+    return;
+  }
   for (const me of MESHES){
     const u=me.userData, mat=me.material, inSel=st.sel===u.comp, isKey=hasKey && u.keys.includes(st.key);
     let op=u.shell?st.shell:1;
